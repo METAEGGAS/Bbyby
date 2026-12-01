@@ -48,10 +48,6 @@ var css=`
 #accountOverlay .ac-item-tx{flex:1;font-size:14px;color:#1A1A1A;font-weight:600;text-align:left}
 #accountOverlay .ac-plain{border:0;padding:0;background:none;color:inherit;cursor:pointer;font:inherit}
 #accountOverlay .ac-top-icons .ac-plain{display:grid;min-width:34px;min-height:34px;place-items:center;border-radius:8px;background:#ffffff23}
-#accountOverlay .ac-lang-panel[hidden],#accountOverlay input[hidden]{display:none}
-#accountOverlay .ac-lang-panel{position:absolute;top:42px;left:0;z-index:5;padding:6px;background:#fff;color:#241c3e;border-radius:12px;box-shadow:0 6px 24px #1a103d33;min-width:120px}
-#accountOverlay .ac-lang-panel button{display:block;width:100%;padding:8px;border-radius:8px}
-#accountOverlay .ac-lang-panel button[aria-pressed=true]{background:#8b7fe834}
 #accountOverlay #acEmail{overflow-wrap:anywhere;text-align:center}
 #accountOverlay .ac-email{max-width:100%;flex-wrap:wrap;justify-content:center}
 #accountOverlay .ac-ids-row{flex-wrap:wrap;gap:10px}
@@ -213,8 +209,7 @@ var html=`
   <div class="ac-top">
     <div class="ac-top-icons">
       <button type="button" id="acThemeBtn" class="ac-plain" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
-      <button type="button" id="acLangBtn" class="ac-plain" aria-controls="acLangPanel" aria-expanded="false"><img src="https://gulfxdl.com/assets/language-Bymc3Lbd.png" alt=""></button>
-      <div class="ac-lang-panel" id="acLangPanel" hidden><button type="button" class="ac-plain" data-ac-lang="ar" lang="ar">العربية</button><button type="button" class="ac-plain" data-ac-lang="en" lang="en">English</button></div>
+      <button type="button" id="acLangBtn" class="ac-plain" aria-controls="langSheet" aria-expanded="false"><img src="https://gulfxdl.com/assets/language-Bymc3Lbd.png" alt=""></button>
     </div>
     <div class="ac-settings" id="acSettings">
       <img src="https://gulfxdl.com/assets/setting-DQ3FSC7i.png" alt="settings">
@@ -304,16 +299,11 @@ var html=`
     <div class="ac-item-tx">مركز خدمة العملاء</div>
     <svg class="ac-item-arr" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="#C4C8D1" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
   </div>
-  <div class="ac-item">
+  <a class="ac-item" style="text-decoration:none" href="https://bucket.appilix.com/app-apk-0dabcfbacff1404fbfc7048b1c0e27fe-1796145244.apk">
     <div class="ac-item-ic"><img src="`+GH+`Jzjzjfhhh.png" alt="تحميل التطبيق"></div>
     <div class="ac-item-tx">تحميل التطبيق</div>
     <svg class="ac-item-arr" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="#C4C8D1" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-  </div>
-  <div class="ac-item">
-    <div class="ac-item-ic"><img src="`+GH+`Jzjsijs.png" alt="حول"></div>
-    <div class="ac-item-tx">حول</div>
-    <svg class="ac-item-arr" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="#C4C8D1" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-  </div>
+  </a>
   <div class="ac-item">
     <div class="ac-item-ic"><img src="`+GH+`Nzjsiskjs.png" alt="تسجيل الخروج"></div>
     <div class="ac-item-tx">تسجيل الخروج</div>
@@ -356,14 +346,14 @@ if(homeStyle&&!homeStyle.dataset.fxAccountTheme){homeStyle.appendChild(document.
 if(!homeStyle)st.appendChild(document.createTextNode(acThemeCSS));
 var acRead=function(key){try{return localStorage.getItem(key);}catch(e){return null;}};
 var acStore=function(key,value){try{localStorage.setItem(key,value);}catch(e){}};
-var acLang=acRead('fx_lang')||'ar';
-var acEnglish=['Referral code','Total assets','Asset details','Account change history','Auto-invest agreement','Lucky Wheel','Invite friends','Identity verification','Coupon','My level','Activity statistics','Customer support','Download app','About','Sign out'];
+var acLang=window.fxLanguage?fxLanguage.code():(acRead('fx_lang')||'ar');
+var acEnglish=['Referral code','Total assets','Asset details','Account change history','Auto-invest agreement','Lucky Wheel','Invite friends','Identity verification','Coupon','My level','Activity statistics','Customer support','Download app','Sign out'];
 var acLabels=Array.from(overlay.querySelectorAll('.ac-id-group.rtl .ac-row-label,.ac-assets-label span,.ac-assets-info span,.ac-action-tx,.ac-item-tx'));
 var acArabic=acLabels.map(function(n){return n.textContent;});
 var acById=function(id){return overlay.querySelector('#'+id);};
 var acIsAr=function(){return acLang==='ar';};
 var acText=function(ar,en){return acIsAr()?ar:en;};
-var acLangPanel=acById('acLangPanel'), acThemeBtn=acById('acThemeBtn'), acLangBtn=acById('acLangBtn'), acPhotoBtn=acById('acPhotoBtn');
+var acThemeBtn=acById('acThemeBtn'), acLangBtn=acById('acLangBtn'), acPhotoBtn=acById('acPhotoBtn');
 var acEmail=acById('acEmail'), acAvatar=acById('acAvatar'), acUid=acById('acUidValue'), acCode=acById('acReferralValue');
 var acDefaultAvatar=acAvatar.src, acStatus=acById('acStatus'), statusTimer;
 var homeAvatar=document.querySelector('#avatarBtn img'), homeAvatarDefault=homeAvatar&&homeAvatar.dataset.fxOriginalAvatar;
@@ -374,14 +364,13 @@ function showAccountStatus(ar,en){
 }
 function labelControl(node,ar,en){var label=acText(ar,en);node.setAttribute('aria-label',label);node.title=label;}
 function applyAccountLanguage(){
-  overlay.lang=acIsAr()?'ar':'en';overlay.dir=acIsAr()?'rtl':'ltr';
-  acLabels.forEach(function(n,i){n.textContent=(acIsAr()?acArabic:acEnglish)[i];});
-  labelControl(acThemeBtn,'الوضع الداكن','Dark mode');labelControl(acLangBtn,'اللغة','Language');
+  overlay.lang=acLang;overlay.dir=/^(ar|fa|ur)$/.test(acLang)?'rtl':'ltr';
+  acLabels.forEach(function(n,i){n.textContent=window.fxLanguage?fxLanguage.text(acArabic[i]):(acIsAr()?acArabic:acEnglish)[i];});
+  labelControl(acThemeBtn,'الوضع الداكن','Dark mode');labelControl(acLangBtn,'اللغة','Language');if(window.fxLanguage)acLangBtn.title=acLangBtn.ariaLabel=fxLanguage.text('اللغة');
   labelControl(acPhotoBtn,'تغيير الصورة الشخصية','Change profile photo');
   labelControl(acById('acCopyUid'),'نسخ معرّف الحساب','Copy account UID');
   labelControl(acById('acCopyCode'),'نسخ رمز الدعوة','Copy referral code');
   labelControl(acById('acSettings'),'الإعدادات','Settings');
-  acLangPanel.querySelectorAll('button').forEach(function(n){n.setAttribute('aria-pressed',String(n.dataset.acLang===(acIsAr()?'ar':'en')));});
   if(profile)acEmail.textContent=profile.user.email||acText('لا يوجد بريد إلكتروني','No email address');
   overlay.dispatchEvent(new CustomEvent('fx:account-language',{detail:overlay.lang}));
 }
@@ -391,22 +380,9 @@ function applyAccountTheme(dark){
 applyAccountTheme(acRead('fx_theme')==='dark');
 applyAccountLanguage();
 acThemeBtn.addEventListener('click',function(){var dark=!document.documentElement.classList.contains('fx-dark');acStore('fx_theme',dark?'dark':'light');applyAccountTheme(dark);});
-function setLangOpen(open){acLangPanel.hidden=!open;acLangBtn.setAttribute('aria-expanded',String(open));}
-acLangBtn.addEventListener('click',function(){setLangOpen(acLangPanel.hidden);if(!acLangPanel.hidden)acLangPanel.querySelector('[aria-pressed=true]').focus();});
-overlay.addEventListener('keydown',function(e){if(e.key==='Escape'&&!acLangPanel.hidden){setLangOpen(false);acLangBtn.focus();}});
-overlay.addEventListener('click',function(e){if(!e.target.closest('#acLangPanel,#acLangBtn'))setLangOpen(false);});
-acLangPanel.addEventListener('click',async function(e){
-  var btn=e.target.closest('[data-ac-lang]');if(!btn)return;
-  var chosen=btn.dataset.acLang;acLang=chosen;acStore('fx_lang',chosen);
-  if(typeof curLang!=='undefined'&&typeof window.__applyLang==='function'){
-    curLang=chosen;window.__applyLang();
-    document.querySelectorAll('#lsL [data-c]').forEach(function(n){n.classList.toggle('on',n.dataset.c===chosen);});
-  }
-  applyAccountLanguage();setLangOpen(false);acLangBtn.focus();
-  var p=profile;if(!p){acStore('fx_lang_lock','1');return;}
-  try{await p.fs.setDoc(p.ref,{lang:chosen},{merge:true});try{localStorage.removeItem('fx_lang_lock');}catch(e){}}
-  catch(e){acStore('fx_lang_lock','1');if(accountActive)showAccountStatus('تغيّرت اللغة هنا، لكن لم تُحفظ على الحساب.','Language changed here but was not saved to the account.');}
-});
+function onAccountLanguage(e){acLang=e.detail;applyAccountLanguage();}
+window.addEventListener('fx:language',onAccountLanguage);
+acLangBtn.addEventListener('click',function(){if(window.__openFxLanguage)window.__openFxLanguage(this);});
 async function acCopy(text){
   if(!text)throw new Error('empty');
   try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){await navigator.clipboard.writeText(text);return;}}catch(e){}
@@ -521,7 +497,7 @@ acWheel.addEventListener('click',async function(){
 });
 overlay.fxWheelContext={getProfile:function(){return profile;},copy:acCopy};
 if(typeof window.__regCleanup==='function')window.__regCleanup(function(){
-  accountActive=false;wheelController.abort();clearTimeout(statusTimer);if(stopAuth)stopAuth();if(stopUser)stopUser();
+  accountActive=false;window.removeEventListener('fx:language',onAccountLanguage);wheelController.abort();clearTimeout(statusTimer);if(stopAuth)stopAuth();if(stopUser)stopUser();
   if(typeof overlay.fxDestroyWheel==='function')overlay.fxDestroyWheel();
 });
 
@@ -536,8 +512,9 @@ document.querySelectorAll('#accountOverlay .ac-action, #accountOverlay .ac-item'
 window.closeVerify=function(){var vo=document.getElementById('verifyOverlay');if(vo)vo.style.display='none';};
 
 var refreshVerify=null;
+function verifyText(s){return window.fxLanguage?fxLanguage.text(s):s;}
 function showVerifyView(vo,view,message){
-  vo.querySelector('.vf-message').textContent=message||'';
+  vo.querySelector('.vf-message').textContent=verifyText(message||'');
   vo.querySelector('#au').classList.toggle('on',view==='auth');
   vo.setAttribute('data-verify-view',view);
   if(view!=='form')vo.scrollTop=0;
@@ -570,7 +547,7 @@ function injectVerifyOverlay(){
   vo.querySelector('.vf-retry').addEventListener('click',function(){
     if(refreshVerify)refreshVerify();else startVerify(vo);
   });
-  document.body.appendChild(vo);
+  document.body.appendChild(vo);if(window.fxLanguage)fxLanguage.track(vo);
   startVerify(vo);
 }
 
@@ -596,7 +573,7 @@ var h2='';Ds.forEach(function(d,i){h2+='<div class="opt'+(i==dSel?' sel':'')+'" 
 window.openSh=function(id){if(lock)return;document.getElementById(id).classList.add('on')};
 window.closeSh=function(id){document.getElementById(id).classList.remove('on')};
 window.pickC=function(i){cSel=i;document.getElementById('cVal').textContent=Cs[i];render();closeSh('cOv');saveDraft()};
-window.pickD=function(i){dSel=i;document.getElementById('dVal').textContent=Ds[i];document.getElementById('dVal').style.color='#1c1c22';render();closeSh('dOv');saveDraft()};
+window.pickD=function(i){dSel=i;document.getElementById('dVal').textContent=verifyText(Ds[i]);document.getElementById('dVal').style.color='#1c1c22';render();closeSh('dOv');saveDraft()};
 var imageReads={fImg:0,bImg:0};
 window.prev=function(inp,img){
   if(lock){inp.value='';return}
@@ -615,7 +592,7 @@ window.prev=function(inp,img){
 function lockUI(v){lock=v;document.getElementById('nm').disabled=v;document.getElementById('idn').disabled=v;document.getElementById('sB').disabled=v;document.getElementById('uF').classList.toggle('dis',v);document.getElementById('uB').classList.toggle('dis',v);document.getElementById('rC').style.pointerEvents=v?'none':'';document.getElementById('rD').style.pointerEvents=v?'none':''}
 function saveDraft(){if(subd||!uid)return;try{localStorage.setItem('vd_'+uid,JSON.stringify({rejectedRequest:rejectedRequest,country:Cs[cSel],name:document.getElementById('nm').value,docType:dSel>=0?Ds[dSel]:'',idNumber:document.getElementById('idn').value,fD:fD,bD:bD}))}catch(e){}}
 function loadDraft(){if(!uid)return;try{var s=localStorage.getItem('vd_'+uid);if(s){var d=JSON.parse(s);if((d.rejectedRequest==null?null:d.rejectedRequest)!==rejectedRequest)return false;fillData(d);if(d.fD){fD=d.fD;document.getElementById('fImg').src=d.fD}if(d.bD){bD=d.bD;document.getElementById('bImg').src=d.bD}return true}}catch(e){}return false}
-function fillData(d){if(d.name!=null)document.getElementById('nm').value=d.name||'';if(d.idNumber!=null)document.getElementById('idn').value=d.idNumber||'';if(d.country){var i=Cs.indexOf(d.country);if(i>=0){cSel=i;document.getElementById('cVal').textContent=d.country}}if(d.docType){var j=Ds.indexOf(d.docType);if(j>=0){dSel=j;document.getElementById('dVal').textContent=d.docType;document.getElementById('dVal').style.color='#1c1c22'}}if(d.frontBase64||d.frontUrl)document.getElementById('fImg').src=d.frontBase64||d.frontUrl;if(d.backBase64||d.backUrl)document.getElementById('bImg').src=d.backBase64||d.backUrl}
+function fillData(d){if(d.name!=null)document.getElementById('nm').value=d.name||'';if(d.idNumber!=null)document.getElementById('idn').value=d.idNumber||'';if(d.country){var i=Cs.indexOf(d.country);if(i>=0){cSel=i;document.getElementById('cVal').textContent=d.country}}if(d.docType){var j=Ds.indexOf(d.docType);if(j>=0){dSel=j;document.getElementById('dVal').textContent=verifyText(d.docType);document.getElementById('dVal').style.color='#1c1c22'}}if(d.frontBase64||d.frontUrl)document.getElementById('fImg').src=d.frontBase64||d.frontUrl;if(d.backBase64||d.backUrl)document.getElementById('bImg').src=d.backBase64||d.backUrl}
 document.addEventListener('input',function(e){if(e.target.id=='nm'||e.target.id=='idn')saveDraft()});
 var unsubscribe=null, watchId=0, attempt=null, lastState=null, rejectedRequest=null;
 var pendingText='جاري التحقق من بياناتك', approvedText='تم تحقق من بياناتك بنجاح امضي قدما';
@@ -628,7 +605,7 @@ function resetForm(){
   document.getElementById('nm').value='';
   document.getElementById('idn').value='';
   document.getElementById('cVal').textContent=Cs[cSel];
-  document.getElementById('dVal').textContent='يرجى اختيار نوع الوثيقة';
+  document.getElementById('dVal').textContent=verifyText('يرجى اختيار نوع الوثيقة');
   document.getElementById('dVal').style.color='';
   document.getElementById('cSr').value='';
   document.getElementById('fImg').src=frontDefault;
@@ -672,7 +649,7 @@ async function prepareImageForFirestore(dataUrl){
 window.sub=async function(){
   if(lock||!uid||vo.getAttribute('data-verify-view')!=='form')return;
   var n=document.getElementById('nm').value.trim(),d=document.getElementById('idn').value.trim();
-  if(!n)return alert('يرجى إدخال الاسم');if(dSel<0)return alert('يرجى اختيار نوع الوثيقة');if(!d)return alert('يرجى إدخال رقم بطاقة الهوية');if(!fD)return alert('يرجى رفع صورة الوجه الأمامي');if(!bD)return alert('يرجى رفع صورة الوجه الخلفي');
+  if(!n)return alert(verifyText('يرجى إدخال الاسم'));if(dSel<0)return alert(verifyText('يرجى اختيار نوع الوثيقة'));if(!d)return alert(verifyText('يرجى إدخال رقم بطاقة الهوية'));if(!fD)return alert(verifyText('يرجى رفع صورة الوجه الأمامي'));if(!bD)return alert(verifyText('يرجى رفع صورة الوجه الخلفي'));
   var request={uid:uid,createdAt:Date.now()};
   var country=Cs[cSel],docType=Ds[dSel],front=fD,back=bD;
   attempt=request;subd=true;lockUI(true);showVerifyView(vo,'loading');
@@ -686,12 +663,12 @@ window.sub=async function(){
   }catch(e){
     if(attempt!==request||uid!==request.uid)return;
     attempt=null;subd=false;lockUI(false);showVerifyView(vo,'form');
-    alert('خطأ: '+e.message);
+    alert(verifyText('خطأ:')+' '+e.message);
   }
 };
 var isLogin=true;
-window.tog=function(){isLogin=!isLogin;document.getElementById('aT').textContent=isLogin?'تسجيل الدخول':'إنشاء حساب';document.getElementById('aB').textContent=isLogin?'دخول':'إنشاء';document.getElementById('aS').textContent=isLogin?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول';document.getElementById('aE').textContent=''};
-window.doAuth=async function(){var e=document.getElementById('aEm').value.trim(),p=document.getElementById('aPw').value;document.getElementById('aE').textContent='';if(!e||!p){document.getElementById('aE').textContent='الرجاء إدخال البريد وكلمة السر';return}try{if(isLogin)await signInWithEmailAndPassword(auth,e,p);else await createUserWithEmailAndPassword(auth,e,p)}catch(er){document.getElementById('aE').textContent=er.message}};
+window.tog=function(){isLogin=!isLogin;document.getElementById('aT').textContent=verifyText(isLogin?'تسجيل الدخول':'إنشاء حساب');document.getElementById('aB').textContent=verifyText(isLogin?'دخول':'إنشاء');document.getElementById('aS').textContent=verifyText(isLogin?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول');document.getElementById('aE').textContent=''};
+window.doAuth=async function(){var e=document.getElementById('aEm').value.trim(),p=document.getElementById('aPw').value;document.getElementById('aE').textContent='';if(!e||!p){document.getElementById('aE').textContent=verifyText('الرجاء إدخال البريد وكلمة السر');return}try{if(isLogin)await signInWithEmailAndPassword(auth,e,p);else await createUserWithEmailAndPassword(auth,e,p)}catch(er){document.getElementById('aE').textContent=er.message}};
 function stopVerifyWatch(){
   watchId++;
   if(unsubscribe){unsubscribe();unsubscribe=null}
@@ -781,7 +758,7 @@ function injectCouponOverlay(){
   var co=document.createElement('div');
   co.id='couponOverlay';
   co.innerHTML=couponHtml;
-  document.body.appendChild(co);
+  document.body.appendChild(co);if(window.fxLanguage)fxLanguage.track(co);
   // تبديل التبويبات: تفعيل التبويب المضغوط مع تمريره للمنتصف
   document.querySelectorAll('#couponOverlay .cp-tab').forEach(function(t){
     t.addEventListener('click',function(){
@@ -830,7 +807,7 @@ function injectLevelOverlay(){
   var lo=document.createElement('div');
   lo.id='levelOverlay';
   lo.innerHTML=levelHtml;
-  document.body.appendChild(lo);
+  document.body.appendChild(lo);if(window.fxLanguage)fxLanguage.track(lo);
 }
 
 // مستواي: حقن الصفحة عند أول ضغطة، وأي ضغطة بعدها تعرضها فقط مع شاشة التحميل
@@ -871,7 +848,7 @@ function injectStatsOverlay(){
   var so=document.createElement('div');
   so.id='statsOverlay';
   so.innerHTML=statsHtml;
-  document.body.appendChild(so);
+  document.body.appendChild(so);if(window.fxLanguage)fxLanguage.track(so);
 }
 
 // إحصائيات النشاط: حقن الصفحة عند أول ضغطة، وأي ضغطة بعدها تعرضها فقط مع شاشة التحميل
@@ -913,7 +890,7 @@ document.getElementById('acSupport').addEventListener('click',function(){
     window.firebase.initializeApp=function(){return window.firebase.app();};
   }
   var s=document.createElement('script');
-  s.src=GH+'support.js';
+  s.src='support.js';
   document.body.appendChild(s);
 });
 

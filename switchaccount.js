@@ -86,6 +86,8 @@
       '<div class="sw-list" id="swList"></div>'+
     '</div>';
   document.body.appendChild(root);
+  function ui(s){return window.fxLanguage?fxLanguage.text(s):s;}
+  if(window.fxLanguage)fxLanguage.track(root);
 
   /* ---------- 3) إظهار الصفحة بأنيميشن ---------- */
   requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.add('open')})});
@@ -151,18 +153,19 @@
     var addr=it.address||'';
     var el=document.createElement('div');
     el.className='sw-item';
+    el.setAttribute('data-fx-no-translate','');
     el.innerHTML=
       '<img class="sw-ic" src="'+icon+'" alt="">'+
       '<div class="sw-mid">'+
         '<div class="sw-amt'+(isWd?' out':'')+'">'+(isWd?'-':'+')+amt+' '+cur+'</div>'+
         '<div class="sw-sub">'+
-          '<span class="sw-type '+(isWd?'wd':'in')+'">'+(isWd?'سحب':'إيداع')+'</span>'+
+          '<span class="sw-type '+(isWd?'wd':'in')+'">'+ui(isWd?'سحب':'إيداع')+'</span>'+
           (net?'<span class="sw-net">'+net+'</span>':'')+
           (dt?'<span class="sw-date">'+dt+'</span>':'')+
         '</div>'+
         (addr?'<div class="sw-addr">'+addr+'</div>':'')+
       '</div>'+
-      '<span class="sw-st '+st.cls+'">'+st.tx+'</span>';
+      '<span class="sw-st '+st.cls+'">'+ui(st.tx)+'</span>';
     return el;
   }
 
@@ -248,9 +251,14 @@
 
   fetchRecharges();
 
+  function refreshHistoryLanguage(){
+    root.querySelectorAll('.sw-type').forEach(function(el){el.textContent=ui(el.classList.contains('wd')?'سحب':'إيداع');});
+    root.querySelectorAll('.sw-st').forEach(function(el){el.textContent=ui(el.classList.contains('success')?'مكتمل':el.classList.contains('rejected')?'مرفوض':'قيد المراجعة');});
+  }
+  window.addEventListener('fx:language',refreshHistoryLanguage);
   /* ---------- 10) زر الرجوع: يقفل الصفحة ويرجع للرئيسية ---------- */
   function cleanup(){
-    closed=true;
+    closed=true;window.removeEventListener('fx:language',refreshHistoryLanguage);
     if(loadTimer){clearTimeout(loadTimer);loadTimer=null}
     if(guardTimer){clearTimeout(guardTimer);guardTimer=null}
   }

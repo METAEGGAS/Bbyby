@@ -72,7 +72,7 @@ var html=`<div id="supPage">
 <div class="tt">Online Service</div>
 <div class="op"><img src="${op}" alt=""></div>
 </div>
-<div class="body"></div>
+<div class="body" data-fx-no-translate></div>
 <div class="foot">
 <div class="fic">
 <button class="fbtn" id="supMic" type="button" title="Record voice"><img src="${micUrl}" alt=""></button>
@@ -96,15 +96,23 @@ var html=`<div id="supPage">
 var w=document.createElement('div');
 w.innerHTML=html;
 document.body.appendChild(w.firstChild);
+function ui(s){return window.fxLanguage?fxLanguage.text(s):s;}
+if(window.fxLanguage)fxLanguage.track(document.getElementById('supPage'));
 
 var wtxt=document.getElementById('supWtxt');
-var wword='جاري التسجيل';
+function drawRecordingLabel(){
+  if(!wtxt.isConnected){window.removeEventListener('fx:language',drawRecordingLabel);return;}
+  wtxt.replaceChildren();
+  var wword=ui('جاري التسجيل');
 for(var i=0;i<wword.length;i++){
 var sp=document.createElement('i');
 sp.textContent=wword[i]===' '?'\u00A0':wword[i];
 sp.style.animationDelay=(i*0.08)+'s';
 wtxt.appendChild(sp);
 }
+}
+drawRecordingLabel();
+window.addEventListener('fx:language',drawRecordingLabel);
 
 function nowStr(){
 var d=new Date();
@@ -238,6 +246,7 @@ function sendMsg(type,content,sender){
 // ====== زر الرجوع ======
 document.getElementById('supBk').addEventListener('click',function(){
 var p=document.getElementById('supPage'),c=document.getElementById('supPageCss');
+window.removeEventListener('fx:language',drawRecordingLabel);
 if(p)p.remove();
 if(c)c.remove();
 });
@@ -296,7 +305,7 @@ if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();}
 document.getElementById('supMic').addEventListener('click',function(){
 if(mediaRec&&mediaRec.state==='recording')return;
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-alert('Voice recording is not supported in this browser');
+alert(ui('Voice recording is not supported in this browser'));
 return;
 }
 navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
@@ -326,7 +335,7 @@ document.getElementById('supRtime').textContent=fmtT(Date.now()-recStart);
 },250);
 showRecUI(true);
 }).catch(function(){
-alert('Microphone permission denied');
+alert(ui('Microphone permission denied'));
 });
 });
 

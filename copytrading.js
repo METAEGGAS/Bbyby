@@ -93,7 +93,7 @@ root.setAttribute('data-inj-root','copytrading');
 root.innerHTML=[
 '<div class="ct-card">',
 '<h2>إجمالي الربح والخسارة</h2>',
-'<div class="ct-total"><b id="ctTot">0.00 <span>USD</span></b><span class="ct-pill" id="ctToday">اليوم 0.00</span></div>',
+'<div class="ct-total"><b id="ctTot">0.00 <span>USD</span></b><span class="ct-pill" id="ctToday">'+ui('اليوم')+' 0.00</span></div>',
 '<div class="ct-row">',
 '<div>حصة الشريك<b>+ 0.00 USD</b></div>',
 '<div>الاحتفاظ بمركز أدنى<b>+ 0.00 USD</b></div>',
@@ -183,6 +183,8 @@ root.innerHTML=[
 '</div>'
 ].join('');
 document.body.appendChild(root);
+function ui(s){return window.fxLanguage?fxLanguage.text(s):s;}
+if(window.fxLanguage)fxLanguage.track(root);
 /* ================= Firebase (Auth: email/password only + Cloud Firestore) ================= */
 var FB={ready:false,user:null,fs:null,auth:null,doc:null,getDoc:null,setDoc:null,getDocs:null,collection:null,query:null,limit:null,runTx:null,balance:0,totalProfit:0,dayProfit:0};
 var FIREBASE_CONFIG={
@@ -194,6 +196,8 @@ messagingSenderId:"79243000696",
 appId:"1:79243000696:web:ee0fb2d2ccce791954e68d",
 measurementId:"G-08BR6LN6PT"
 };
+function refreshCopyLanguage(){if(!root.isConnected){window.removeEventListener('fx:language',refreshCopyLanguage);return;}root.querySelector('#ctToday').textContent=ui('اليوم')+' '+ctFmt(FB.dayProfit);}
+window.addEventListener('fx:language',refreshCopyLanguage);
 var CT_RATE_200=1.161944;/* لكل إشارة: مضاعفة تقريبية خلال 20 يوماً عند 3 إشارات يومياً */
 var CT_RATE_500=1.552251;/* لكل إشارة: مضاعفة تقريبية خلال 15 يوماً عند 3 إشارات يومياً */
 var CT_DAILY_SIGNAL_LIMIT=3;
@@ -207,7 +211,7 @@ if(sh.classList.contains('ct-on')&&sig.value.trim())ctFillMax();
 /* عرض إجمالي الربح التراكمي + ربح اليوم في البطاقة الرئيسية */
 function ctRenderCard(){
 document.getElementById('ctTot').innerHTML=ctFmt(FB.totalProfit)+' <span>USD</span>';
-document.getElementById('ctToday').textContent='اليوم '+ctFmt(FB.dayProfit);
+document.getElementById('ctToday').textContent=ui('اليوم')+' '+ctFmt(FB.dayProfit);
 }
 function ctLoadBalance(){
 if(!FB.user)return;
@@ -240,7 +244,7 @@ FB.user=u;FB.ready=true;ctLoadBalance();
 }else{
 FB.user=null;FB.ready=false;
 if(u){try{authMod.signOut(FB.auth)}catch(e){}}
-alert('هذه الصفحة تتطلب تسجيل الدخول باستخدام البريد الإلكتروني وكلمة المرور فقط (بدون دخول مجهول)');
+alert(ui('هذه الصفحة تتطلب تسجيل الدخول باستخدام البريد الإلكتروني وكلمة المرور فقط (بدون دخول مجهول)'));
 if(root&&root.parentNode)root.parentNode.removeChild(root);
 }
 });
@@ -281,12 +285,12 @@ ctHidden=[];
 /* ===== تنبيه داخل الصفحة بنفس تصميم رسالة نجاح الاستخدام ===== */
 var ctWinT=null;
 function ctWinShow(message){
-win.querySelector('.ct-wt').textContent=message||'نجاح الاستخدام';
+win.querySelector('.ct-wt').textContent=ui(message||'نجاح الاستخدام');
 win.classList.add('ct-on');
 if(ctWinT)clearTimeout(ctWinT);
 ctWinT=setTimeout(function(){win.classList.remove('ct-on')},2000);
 }
-function openS(){if(ctBlocked()){alert('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً');return}ctHideBar();ovl.classList.add('ct-on');sh.classList.add('ct-on');root.style.overflow='hidden';if(sig.value.trim())ctFillMax()}
+function openS(){if(ctBlocked()){alert(ui('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً'));return}ctHideBar();ovl.classList.add('ct-on');sh.classList.add('ct-on');root.style.overflow='hidden';if(sig.value.trim())ctFillMax()}
 function closeS(){ovl.classList.remove('ct-on');sh.classList.remove('ct-on');root.style.overflow='';ctShowBar()}
 root.querySelectorAll('.ct-sec .ct-head').forEach(function(h){h.onclick=openS});
 ovl.onclick=closeS;
@@ -299,20 +303,20 @@ function markChip(){root.querySelectorAll('.ct-chips div').forEach(function(c){c
 amt.oninput=markChip;
 document.getElementById('ctAgr').onclick=function(){this.classList.toggle('ct-off')};
 document.getElementById('ctOk').onclick=function(){
-if(ctBlocked())return alert('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً');
+if(ctBlocked())return alert(ui('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً'));
 var code=sig.value.trim();
-if(!code)return alert('الرجاء إدخال رمز الإشارة');
+if(!code)return alert(ui('الرجاء إدخال رمز الإشارة'));
 ctFillMax();
-if(document.getElementById('ctAgr').classList.contains('ct-off'))return alert('يجب الموافقة على اتفاقية تتبع النسخ');
+if(document.getElementById('ctAgr').classList.contains('ct-off'))return alert(ui('يجب الموافقة على اتفاقية تتبع النسخ'));
 var okBtn=document.getElementById('ctOk');
 okBtn.disabled=true;
 var uid=FB.user.uid,now=Date.now();
 var userRef=FB.doc(FB.fs,'users',uid);
 /* قراءة الرمز المنشأ من لوحة الإدارة */
 FB.getDoc(FB.doc(FB.fs,'codess',code)).then(function(cs){
-if(!cs.exists()){okBtn.disabled=false;return alert('رمز الإشارة غير صحيح أو غير موجود')}
+if(!cs.exists()){okBtn.disabled=false;return alert(ui('رمز الإشارة غير صحيح أو غير موجود'))}
 var cd=cs.data()||{};
-if(cd.active===false){okBtn.disabled=false;return alert('هذا الرمز معطّل حالياً')}
+if(cd.active===false){okBtn.disabled=false;return alert(ui('هذا الرمز معطّل حالياً'))}
 return FB.runTx(FB.fs,function(tx){
 return tx.get(userRef).then(function(us){
 var ud=us.exists()?us.data():{};
@@ -354,10 +358,10 @@ ctWinShow();
 }).catch(function(e){
 okBtn.disabled=false;
 if(e==='USED')return ctWinShow('لقد استخدمت هذا الرمز من قبل في حسابك');
-if(e==='MIN_BALANCE')return alert('الحد الأدنى للرصيد لاستخدام الإشارات هو 200 USD');
+if(e==='MIN_BALANCE')return alert(ui('الحد الأدنى للرصيد لاستخدام الإشارات هو 200 USD'));
 if(e==='DAILY_LIMIT')return ctWinShow('أكملت إشارات اليوم الثلاث');
 console.error(e);
-alert('حدث خطأ أثناء معالجة الطلب، حاول مرة أخرى');
+alert(ui('حدث خطأ أثناء معالجة الطلب، حاول مرة أخرى'));
 });
 };
 /* ===== تحميل وعرض سجلات النسخ المكتملة ===== */
@@ -379,9 +383,9 @@ var r=recs[i];
 h+='<div class="ct-rec"><div class="ct-rtop"><div class="ct-rcode">'+r.code+'</div><div class="ct-rdone">مكتمل</div></div>'
 +'<div class="ct-rrow"><span>مبلغ النسخ</span><b>'+ctFmt(r.amt)+' USD</b></div>'
 +'<div class="ct-rrow"><span>الربح</span><b class="ct-rprof">+'+ctFmt(r.profit)+' USD</b></div>'
-+'<div class="ct-rrow"><span>التاريخ</span><b>'+new Date(r.time).toLocaleString('ar-EG')+'</b></div></div>';
++'<div class="ct-rrow"><span>التاريخ</span><b>'+new Date(r.time).toLocaleString(window.fxLanguage?fxLanguage.code():'ar-EG')+'</b></div></div>';
 }
-list.innerHTML=h;
+list.innerHTML=h;if(window.fxLanguage)fxLanguage.render(list);
 emp.style.display='none';
 }).catch(function(){spin.style.display='none';emp.style.display='block'});
 }
@@ -404,6 +408,7 @@ document.addEventListener('touchmove',tm,{passive:false});
 document.addEventListener('touchend',te,{passive:false});
 document.addEventListener('gesturestart',pd);
 if(window.__regCleanup)window.__regCleanup(function(){
+  window.removeEventListener('fx:language',refreshCopyLanguage);
 document.removeEventListener('contextmenu',pd);
 document.removeEventListener('copy',pd);
 document.removeEventListener('cut',pd);

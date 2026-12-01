@@ -144,31 +144,31 @@ var css="#setPage{position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:1
 "#tpPage .trow .eye svg{width:19px;height:19px;stroke:#8A90A0;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}"+
 "#tpPage .tpbtn{margin:36px 22px 0;height:52px;border-radius:8px;background:linear-gradient(135deg,#7C83F6 0%,#6E72EB 100%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;cursor:pointer}"+
 "#tpPage .tpbtn.busy{opacity:.6;pointer-events:none}"+
-"#wdPage{position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:120;opacity:0;pointer-events:none;transition:opacity .3s ease;display:flex;flex-direction:column;background:#fff;direction:ltr}"+
-"#wdPage.open{opacity:1;pointer-events:auto}"+
-"#wdPage .wdh{height:54px;background:url('https://i.ibb.co/hRm446rn/IMG.png') center center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}"+
-"#wdPage .wdh .ttl{color:#fff;font-size:15px;font-weight:700}"+
-"#wdPage .wdb{position:absolute;left:14px;top:0;height:54px;display:flex;align-items:center;justify-content:center;cursor:pointer}"+
-"#wdPage .wdb svg{width:20px;height:20px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}"+
-"#wdPage .wdlogo{width:76px;height:76px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;margin:26px auto 0;overflow:hidden}"+
-"#wdPage .wdlogo img{width:44px;height:44px;object-fit:contain}"+
-"#wdPage .wdcard{margin:22px 14px 0;background:#F6F4FC;border-radius:14px;padding:20px 16px 26px}"+
-"#wdPage .wdlbl{font-size:14px;color:#2A2A2A;font-weight:600;margin-bottom:10px}"+
-"#wdPage .wdrate{font-size:13.5px;color:#7C83F6;font-weight:700;margin:-2px 0 12px;direction:rtl}"+
-"#wdPage .wdbox{background:#fff;border-radius:10px;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:18px;cursor:pointer}"+
-"#wdPage .wdbox .wl{display:flex;align-items:center;gap:10px}"+
-"#wdPage .wdbox .wl img{width:24px;height:24px;object-fit:contain}"+
-"#wdPage .wdbox .wl span{font-size:14.5px;font-weight:700;color:#1F1F1F}"+
-"#wdPage .wdbox svg{width:16px;height:16px;stroke:#6B7280;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}"+
-"#wdPage .wdin{background:#fff;border-radius:10px;height:52px;display:flex;align-items:center;padding:0 16px;margin-bottom:18px}"+
-"#wdPage .wdin input{flex:1;border:none;outline:none;background:transparent;font-size:14px;font-weight:500;color:#1F1F1F;text-align:left;direction:ltr;font-family:inherit}"+
-"#wdPage .wdin input::placeholder{color:#9AA0AE;text-align:right;direction:rtl}"+
-"#wdPage .wdin.err{box-shadow:0 0 0 1.5px #F43F5E inset}"+
-"#wdPage .wdshow{background:#fff;border-radius:10px;min-height:52px;display:none;align-items:center;padding:12px 16px;margin-bottom:18px;font-size:13.5px;font-weight:600;color:#1F1F1F;direction:ltr;text-align:left;word-break:break-all;line-height:1.5}"+
-"#wdPage .wdmsg{font-size:12px;color:#F43F5E;font-weight:600;direction:rtl;margin:-10px 0 12px;display:none}"+
-"#wdPage .wdsend{margin:26px 14px 0;height:54px;border-radius:10px;background:linear-gradient(135deg,#7C83F6 0%,#6E72EB 100%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;cursor:pointer}"+
-"#wdPage .wdsend.busy{opacity:.6;pointer-events:none}"+
-"#wdPage .wdsend.hide{display:none!important}";
+"#settingsWdPage{position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:120;opacity:0;pointer-events:none;transition:opacity .3s ease;display:flex;flex-direction:column;background:#fff;direction:ltr}"+
+"#settingsWdPage.open{opacity:1;pointer-events:auto}"+
+"#settingsWdPage .wdh{height:54px;background:url('https://i.ibb.co/hRm446rn/IMG.png') center center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}"+
+"#settingsWdPage .wdh .ttl{color:#fff;font-size:15px;font-weight:700}"+
+"#settingsWdPage .wdb{position:absolute;left:14px;top:0;height:54px;display:flex;align-items:center;justify-content:center;cursor:pointer}"+
+"#settingsWdPage .wdb svg{width:20px;height:20px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}"+
+"#settingsWdPage .wdlogo{width:76px;height:76px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;margin:26px auto 0;overflow:hidden}"+
+"#settingsWdPage .wdlogo img{width:44px;height:44px;object-fit:contain}"+
+"#settingsWdPage .wdcard{margin:22px 14px 0;background:#F6F4FC;border-radius:14px;padding:20px 16px 26px}"+
+"#settingsWdPage .wdlbl{font-size:14px;color:#2A2A2A;font-weight:600;margin-bottom:10px}"+
+"#settingsWdPage .wdrate{font-size:13.5px;color:#7C83F6;font-weight:700;margin:-2px 0 12px;direction:rtl}"+
+"#settingsWdPage .wdbox{background:#fff;border-radius:10px;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:18px;cursor:pointer}"+
+"#settingsWdPage .wdbox .wl{display:flex;align-items:center;gap:10px}"+
+"#settingsWdPage .wdbox .wl img{width:24px;height:24px;object-fit:contain}"+
+"#settingsWdPage .wdbox .wl span{font-size:14.5px;font-weight:700;color:#1F1F1F}"+
+"#settingsWdPage .wdbox svg{width:16px;height:16px;stroke:#6B7280;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}"+
+"#settingsWdPage .wdin{background:#fff;border-radius:10px;height:52px;display:flex;align-items:center;padding:0 16px;margin-bottom:18px}"+
+"#settingsWdPage .wdin input{flex:1;border:none;outline:none;background:transparent;font-size:14px;font-weight:500;color:#1F1F1F;text-align:left;direction:ltr;font-family:inherit}"+
+"#settingsWdPage .wdin input::placeholder{color:#9AA0AE;text-align:right;direction:rtl}"+
+"#settingsWdPage .wdin.err{box-shadow:0 0 0 1.5px #F43F5E inset}"+
+"#settingsWdPage .wdshow{background:#fff;border-radius:10px;min-height:52px;display:none;align-items:center;padding:12px 16px;margin-bottom:18px;font-size:13.5px;font-weight:600;color:#1F1F1F;direction:ltr;text-align:left;word-break:break-all;line-height:1.5}"+
+"#settingsWdPage .wdmsg{font-size:12px;color:#F43F5E;font-weight:600;direction:rtl;margin:-10px 0 12px;display:none}"+
+"#settingsWdPage .wdsend{margin:26px 14px 0;height:54px;border-radius:10px;background:linear-gradient(135deg,#7C83F6 0%,#6E72EB 100%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;cursor:pointer}"+
+"#settingsWdPage .wdsend.busy{opacity:.6;pointer-events:none}"+
+"#settingsWdPage .wdsend.hide{display:none!important}";
 var st=document.createElement('style');st.setAttribute('data-inj-root','');st.textContent=css;document.head.appendChild(st);
 
 var ch='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -201,8 +201,8 @@ tp.innerHTML='<div class="tph"><span class="tpb" id="tpBack">'+back+'</span><spa
 document.body.appendChild(tp);
 
 /* ========== Withdraw Address Page ========== */
-var wd=document.createElement('div');wd.id='wdPage';wd.setAttribute('data-inj-root','');
-wd.innerHTML='<div class="wdh"><span class="wdb" id="wdBack">'+back+'</span><span class="ttl">ربط عنوان السحب</span></div>'+
+var wd=document.createElement('div');wd.id='settingsWdPage';wd.setAttribute('data-inj-root','');
+wd.innerHTML='<div class="wdh"><span class="wdb" id="settingsWdBack">'+back+'</span><span class="ttl">ربط عنوان السحب</span></div>'+
 '<div class="wdlogo"><img src="https://gulfxdl.com/assets/withdraw-C-eESeSL.png" alt=""></div>'+
 '<div class="wdcard">'+
 '<div class="wdlbl">اختر نوع العملة للسحب</div>'+
@@ -217,6 +217,8 @@ wd.innerHTML='<div class="wdh"><span class="wdb" id="wdBack">'+back+'</span><spa
 '</div>'+
 '<div class="wdsend" id="wdSend">إرسال</div>';
 document.body.appendChild(wd);
+function ui(s){return window.fxLanguage?fxLanguage.text(s):s;}
+if(window.fxLanguage)[pg,tp,wd].forEach(fxLanguage.track);
 
 requestAnimationFrame(function(){requestAnimationFrame(function(){pg.classList.add('open')})});
 document.getElementById('setBack').addEventListener('click',function(){pg.classList.remove('open')});
@@ -269,7 +271,7 @@ loadAddr();
 var pwdType='trade';
 function openPwd(type){
   pwdType=type;
-  document.getElementById('tpTitle').textContent=type==='login'?'تعديل كلمة مرور الدخول':'تعديل كلمة مرور التداول';
+  document.getElementById('tpTitle').textContent=ui(type==='login'?'تعديل كلمة مرور الدخول':'تعديل كلمة مرور التداول');
   ['tpOld','tpNew','tpNew2'].forEach(function(id){document.getElementById(id).value=''});
   tp.classList.add('open');
 }
@@ -285,30 +287,30 @@ Array.prototype.forEach.call(tp.querySelectorAll('.eye'),function(e){
 
 document.getElementById('tpConfirm').addEventListener('click',function(){
   var o=document.getElementById('tpOld'),n=document.getElementById('tpNew'),n2=document.getElementById('tpNew2');
-  if(!o.value){alert('يرجى إدخال كلمة المرور القديمة');return}
-  if(!n.value||n.value.length<6){alert('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف');return}
-  if(n.value!==n2.value){alert('كلمتا المرور الجديدتان غير متطابقتين');return}
-  if(o.value===n.value){alert('كلمة المرور الجديدة مطابقة للقديمة');return}
+  if(!o.value){alert(ui('يرجى إدخال كلمة المرور القديمة'));return}
+  if(!n.value||n.value.length<6){alert(ui('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف'));return}
+  if(n.value!==n2.value){alert(ui('كلمتا المرور الجديدتان غير متطابقتين'));return}
+  if(o.value===n.value){alert(ui('كلمة المرور الجديدة مطابقة للقديمة'));return}
   var u=fbUser();
-  if(!u){alert('يرجى تسجيل الدخول أولاً');return}
+  if(!u){alert(ui('يرجى تسجيل الدخول أولاً'));return}
   var btn=document.getElementById('tpConfirm');
   btn.classList.add('busy');
   if(pwdType==='login'){
     /* كلمة مرور الدخول: إعادة توثيق ثم تحديث عبر Firebase Auth (Modular) */
     var email=u.email||window.__userEmail;
-    if(!email){btn.classList.remove('busy');alert('تعذر تحديد البريد الإلكتروني');return}
+    if(!email){btn.classList.remove('busy');alert(ui('تعذر تحديد البريد الإلكتروني'));return}
     var cred=FB.EmailAuthProvider.credential(email,o.value);
     FB.reauthenticateWithCredential(u,cred).then(function(){
       return FB.updatePassword(u,n.value);
     }).then(function(){
       btn.classList.remove('busy');
       tp.classList.remove('open');
-      alert('تم تغيير كلمة مرور الدخول بنجاح');
+      alert(ui('تم تغيير كلمة مرور الدخول بنجاح'));
     }).catch(function(err){
       btn.classList.remove('busy');
-      if(err&&(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'))alert('كلمة المرور القديمة غير صحيحة');
-      else if(err&&err.code==='auth/too-many-requests')alert('محاولات كثيرة، حاول لاحقًا');
-      else alert('فشل تغيير كلمة المرور، حاول مرة أخرى');
+      if(err&&(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'))alert(ui('كلمة المرور القديمة غير صحيحة'));
+      else if(err&&err.code==='auth/too-many-requests')alert(ui('محاولات كثيرة، حاول لاحقًا'));
+      else alert(ui('فشل تغيير كلمة المرور، حاول مرة أخرى'));
     });
   }else{
     /* كلمة مرور التداول: تحقق من القديمة في Firestore ثم حفظ الجديدة */
@@ -321,18 +323,18 @@ document.getElementById('tpConfirm').addEventListener('click',function(){
     }).then(function(){
       btn.classList.remove('busy');
       tp.classList.remove('open');
-      alert('تم تغيير كلمة مرور التداول بنجاح');
+      alert(ui('تم تغيير كلمة مرور التداول بنجاح'));
     }).catch(function(err){
       btn.classList.remove('busy');
-      if(err&&err.code==='wrong')alert('كلمة مرور التداول القديمة غير صحيحة');
-      else alert('فشل تغيير كلمة المرور، حاول مرة أخرى');
+      if(err&&err.code==='wrong')alert(ui('كلمة مرور التداول القديمة غير صحيحة'));
+      else alert(ui('فشل تغيير كلمة المرور، حاول مرة أخرى'));
     });
   }
 });
 
 /* ========== صفحة عنوان السحب ========== */
 document.getElementById('rowWdAddr').addEventListener('click',function(){renderAddrState();wd.classList.add('open')});
-document.getElementById('wdBack').addEventListener('click',function(){wd.classList.remove('open')});
+document.getElementById('settingsWdBack').addEventListener('click',function(){wd.classList.remove('open')});
 var addrInput=document.getElementById('wdAddr');
 addrInput.addEventListener('input',function(){
   document.getElementById('wdInWrap').classList.remove('err');
@@ -341,7 +343,7 @@ addrInput.addEventListener('input',function(){
 function showAddrErr(t){
   document.getElementById('wdInWrap').classList.add('err');
   var m=document.getElementById('wdMsg');
-  m.textContent=t;m.style.display='block';
+  m.textContent=ui(t);m.style.display='block';
 }
 
 document.getElementById('wdSend').addEventListener('click',function(){
@@ -349,10 +351,10 @@ document.getElementById('wdSend').addEventListener('click',function(){
   var a=addrInput.value.trim();
   if(!a){showAddrErr('يرجى إدخال عنوان السحب');return}
   if(a.charAt(0)!=='T'){showAddrErr('العنوان غير صالح: عنوان TRC20 يجب أن يبدأ بالحرف T');return}
-  if(a.length!==34){showAddrErr('العنوان غير صالح: يجب أن يتكون من 34 حرفًا بالضبط (الحالي: '+a.length+')');return}
+  if(a.length!==34){showAddrErr(ui('العنوان غير صالح: يجب أن يتكون من 34 حرفًا بالضبط')+' ('+a.length+')');return}
   if(!isTRC20(a)){showAddrErr('العنوان غير صالح: يحتوي على أحرف غير مسموحة في شبكة TRC20');return}
   var u=fbUser();
-  if(!u){alert('يرجى تسجيل الدخول أولاً');return}
+  if(!u){alert(ui('يرجى تسجيل الدخول أولاً'));return}
   var btn=document.getElementById('wdSend');
   btn.classList.add('busy');
   var ref=userDocRef(u.uid);                       /* ← مستند Firestore: users/{uid} — حقل addres */
@@ -369,17 +371,17 @@ document.getElementById('wdSend').addEventListener('click',function(){
     btn.classList.remove('busy');
     savedAddr=a;
     renderAddrState();
-    alert('تم ربط عنوان السحب بنجاح');
+    alert(ui('تم ربط عنوان السحب بنجاح'));
   }).catch(function(err){
     btn.classList.remove('busy');
     if(err&&err.code==='exists'){
       var v=err.value;
       if(v&&isTRC20(v))savedAddr=v;
       renderAddrState();
-      alert('تم ربط عنوان سحب مسبقًا ولا يمكن تغييره');
+      alert(ui('تم ربط عنوان سحب مسبقًا ولا يمكن تغييره'));
       return;
     }
-    alert('فشل حفظ العنوان، تحقق من الاتصال وحاول مجددًا');
+    alert(ui('فشل حفظ العنوان، تحقق من الاتصال وحاول مجددًا'));
   });
 });
 

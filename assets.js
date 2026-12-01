@@ -89,13 +89,13 @@
   astEl.className = 'ast';
   astEl.id = 'ast';
   astEl.innerHTML = astHtml;
-  document.body.appendChild(astEl);
+  document.body.appendChild(astEl);if(window.fxLanguage)fxLanguage.track(astEl);
 
   var depEl = document.createElement('div');
   depEl.className = 'dep';
   depEl.id = 'dep';
   depEl.innerHTML = depHtml;
-  document.body.appendChild(depEl);
+  document.body.appendChild(depEl);if(window.fxLanguage)fxLanguage.track(depEl);
 
   /* ---------- الوظائف ---------- */
   window.AST = {

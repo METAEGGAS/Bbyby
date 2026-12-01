@@ -18,8 +18,11 @@ Magyar:{title:"Egyenleg feltöltése",pickCur:"Válassza ki a befizetési pénzn
 Kiswahili:{title:"Ongeza salio",pickCur:"Tafadhali chagua sarafu ya amana",rate:"Kiwango cha ubadilishaji cha sasa:",depAddr:"Anwani ya amana",pickNet:"Chagua mtandao",amt:"Kiasi cha kuongeza",minDep:"Amana ya chini:",phAmt:"Tafadhali ingiza kiasi cha kuongeza (USD)",subBtn:"Wasilisha malipo",warnT:"Taarifa muhimu",w1:"Tafadhali usiweke amana yoyote isipokuwa",w1b:", vinginevyo mali haziwezi kurejeshwa.",w2:"Kwa sasa inasaidia tu njia ya amana ya USDT (simple send), amana zilizofanywa kwa njia zingine (send all) haziwezi kurekodiwa.",w3:"Baada ya kuweka fedha kwa anwani hapo juu, uthibitisho kutoka kwa mtandao mzima wa nodi unahitajika, na amana itarekodiwa baada ya uthibitisho 6 wa mtandao.",w4:"Tafadhali hakikisha usalama wa kompyuta yako na kivinjari ili kuepuka udanganyifu au uvujaji wa taarifa.",tCur:"Chagua sarafu",tNet:"Chagua mtandao",okMsg:"Ombi la malipo limewasilishwa kwa mafanikio",errMin:"Amana ya chini: 100 USDT ≈ 100 USD",saveErr:"Imeshindwa kuhifadhi ombi, jaribu tena"}
 };
 
-var curLang="Filipino";
-function T(k){var L=I18N[curLang]||I18N.Filipino;return L[k]||I18N.Filipino[k]||k}
+I18N.ar={title:'شحن الرصيد',pickCur:'يرجى اختيار عملة الإيداع',rate:'سعر الصرف الحالي:',depAddr:'عنوان الإيداع',pickNet:'اختر الشبكة',amt:'مبلغ الإيداع',minDep:'الحد الأدنى للإيداع:',phAmt:'أدخل مبلغ الإيداع (USD)',subBtn:'تقديم طلب الإيداع',warnT:'تنبيه مهم',w1:'يرجى عدم إيداع أي أصول غير',w1b:'، وإلا فلن تتمكن من استرجاعها.',w2:'يدعم النظام حاليًا إيداع USDT بطريقة الإرسال البسيط فقط. لا تُسجَّل الإيداعات بطريقة الإرسال الكامل.',w3:'بعد الإيداع في العنوان أعلاه، يُسجَّل الإيداع بعد ستة تأكيدات من الشبكة.',w4:'تأكد من أمان جهازك ومتصفحك لتجنّب الاحتيال أو تسريب المعلومات.',tCur:'اختر العملة',tNet:'اختر الشبكة',errMin:'الحد الأدنى للإيداع هو 100 USD',okMsg:'تم تقديم طلب الإيداع',saveErr:'تعذّر حفظ طلب الإيداع'};
+I18N.en={title:'Recharge Balance',pickCur:'Please select a deposit currency',rate:'Current exchange rate:',depAddr:'Deposit address',pickNet:'Select network',amt:'Recharge amount',minDep:'Minimum deposit:',phAmt:'Enter recharge amount (USD)',subBtn:'Submit Recharge',warnT:'Important Notice',w1:'Please do not deposit assets other than',w1b:', otherwise the assets cannot be recovered.',w2:'Only the simple-send method for USDT deposits is currently supported. Deposits made using send-all will not be recorded.',w3:'After depositing to the address above, the deposit is recorded after six network confirmations.',w4:'Keep your device and browser secure to prevent fraud or information leaks.',tCur:'Select currency',tNet:'Select network',errMin:'Minimum deposit is USD 100',okMsg:'Recharge request submitted',saveErr:'Could not save the recharge request'};
+var localeKeys={tl:'Filipino',pl:'Polski',nl:'Nederlands',sv:'Svenska',uk:'Українська',ro:'Română',el:'Ελληνικά',cs:'Čeština',hu:'Magyar',sw:'Kiswahili'};
+var curLang=window.fxLanguage?fxLanguage.code():'ar';
+function words(){return I18N[localeKeys[curLang]||curLang]||I18N.en;}
 
 // Firebase loader
 window._rcFB=window._rcFB||{ready:false,app:null,db:null,auth:null,user:null,queue:[]};
@@ -38,7 +41,7 @@ s.textContent='import { initializeApp, getApps, getApp } from "https://www.gstat
 'const db=getFirestore(app);const auth=getAuth(app);'+
 'window._rcFB.app=app;window._rcFB.db=db;window._rcFB.auth=auth;'+
 'window._rcFB.addDoc=addDoc;window._rcFB.collection=collection;window._rcFB.doc=doc;window._rcFB.getDoc=getDoc;window._rcFB.serverTimestamp=serverTimestamp;'+
-'onAuthStateChanged(auth,async(u)=>{window._rcFB.user=u;if(u){try{const ref=doc(db,"users",u.uid);const snap=await getDoc(ref);if(snap.exists()){const d=snap.data();if(d&&d.Lang){window._rcFB.userLang=d.Lang;window.dispatchEvent(new CustomEvent("rcLangReady",{detail:d.Lang}))}}}catch(e){}}window._rcFB.ready=true;window.dispatchEvent(new CustomEvent("rcFBReady"));(window._rcFB.queue||[]).forEach(function(f){try{f()}catch(e){}});window._rcFB.queue=[]});';
+ 'onAuthStateChanged(auth,(u)=>{window._rcFB.user=u;window._rcFB.ready=true;window.dispatchEvent(new CustomEvent("rcFBReady"));(window._rcFB.queue||[]).splice(0).forEach(function(f){try{f()}catch(e){}});});';
 document.head.appendChild(s);
 }
 
@@ -89,7 +92,8 @@ updAddr();
 }
 
 function applyLang(){
-var L=I18N[curLang]||I18N.Filipino;
+var L=words();
+rcPage.lang=curLang;document.getElementById('rcBack').setAttribute('aria-label',window.fxLanguage?fxLanguage.text('عودة'):(curLang==='ar'?'عودة':'Back'));
 document.getElementById('rcTtl').textContent=L.title;
 document.getElementById('lbPickCur').textContent=L.pickCur;
 document.getElementById('lbRate').textContent=L.rate;
@@ -112,16 +116,13 @@ document.getElementById('lbTNet').textContent=L.tNet;
 applyLang();
 updAddr();
 
-// Load Firebase and listen for user lang
 loadFB(function(){loadDepositAddresses()});
-window.addEventListener('rcLangReady',function(e){
-var lg=e.detail;
-if(lg && I18N[lg]){curLang=lg;applyLang()}
-});
+function updateRechargeLanguage(e){if(!rcPage.isConnected){window.removeEventListener('fx:language',updateRechargeLanguage);return;}curLang=e.detail;applyLang();}
+window.addEventListener('fx:language',updateRechargeLanguage);
 
 document.getElementById('rcSub').addEventListener('click',function(){
 var v=parseFloat(amtIn.value);
-var L=I18N[curLang]||I18N.Filipino;
+var L=words();
 if(isNaN(v)||v<100){
 var ts=document.getElementById('rcTst');
 ts.querySelector('.rctb').textContent=L.errMin;
