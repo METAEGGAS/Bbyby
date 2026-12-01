@@ -255,10 +255,10 @@ var html=`
 </div>
 
 <div class="ac-actions">
-  <div class="ac-action">
-    <div class="ac-action-ic"><img src="`+GH+`Shajjs.png" alt="سجل تغييرات الحساب"></div>
-    <div class="ac-action-tx">سجل تغييرات الحساب</div>
-  </div>
+  <button type="button" class="ac-action" id="acTxHistory" aria-haspopup="dialog" style="background:none;border:0;font:inherit">
+    <span class="ac-action-ic"><img src="`+GH+`Shajjs.png" alt=""></span>
+    <span class="ac-action-tx">سجل تغييرات الحساب</span>
+  </button>
   <div class="ac-action">
     <div class="ac-action-ic"><img src="`+GH+`Ozbsjjz.png" alt="اتفاقية الاستثمار التلقائي"></div>
     <div class="ac-action-tx">اتفاقية الاستثمار التلقائي</div>
@@ -317,6 +317,9 @@ var overlay=document.createElement('div');
 overlay.id='accountOverlay';
 overlay.innerHTML=html;
 document.body.appendChild(overlay);
+overlay.querySelector('#acTxHistory').addEventListener('click',function(){
+  if(typeof window.__openFxTxHistory==='function')window.__openFxTxHistory();
+});
 
 // Eye toggle
 var acEye=document.getElementById('acEye'),acBal=document.getElementById('acBal'),acHid=false,acReal=acBal.textContent;
