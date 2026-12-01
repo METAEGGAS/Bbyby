@@ -46,6 +46,23 @@ var css=`
 #accountOverlay .ac-item-ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center;margin-right:14px}
 #accountOverlay .ac-item-ic img{width:22px;height:22px;object-fit:contain}
 #accountOverlay .ac-item-tx{flex:1;font-size:14px;color:#1A1A1A;font-weight:600;text-align:left}
+#accountOverlay .ac-plain{border:0;padding:0;background:none;color:inherit;cursor:pointer;font:inherit}
+#accountOverlay .ac-top-icons .ac-plain{display:grid;min-width:34px;min-height:34px;place-items:center;border-radius:8px;background:#ffffff23}
+#accountOverlay .ac-lang-panel[hidden],#accountOverlay input[hidden]{display:none}
+#accountOverlay .ac-lang-panel{position:absolute;top:42px;left:0;z-index:5;padding:6px;background:#fff;color:#241c3e;border-radius:12px;box-shadow:0 6px 24px #1a103d33;min-width:120px}
+#accountOverlay .ac-lang-panel button{display:block;width:100%;padding:8px;border-radius:8px}
+#accountOverlay .ac-lang-panel button[aria-pressed=true]{background:#8b7fe834}
+#accountOverlay #acEmail{overflow-wrap:anywhere;text-align:center}
+#accountOverlay .ac-email{max-width:100%;flex-wrap:wrap;justify-content:center}
+#accountOverlay .ac-ids-row{flex-wrap:wrap;gap:10px}
+#accountOverlay .ac-row-val{user-select:text;overflow-wrap:anywhere;max-width:100%;direction:ltr}
+#accountOverlay .ac-copy{width:28px;height:28px;color:#51467e;opacity:1;display:grid;place-items:center;flex-shrink:0}
+#accountOverlay .ac-copy svg{width:15px;height:15px;fill:currentColor}
+#accountOverlay .ac-copy:disabled,#accountOverlay .ac-plain:disabled{opacity:.45;cursor:default}
+#accountOverlay #acWheel{border:0;background:transparent;font:inherit}
+#accountOverlay .ac-status{position:fixed;z-index:4;inset:auto 12px 70px;margin:auto;width:max-content;max-width:min(440px,calc(100% - 24px));padding:10px 14px;border-radius:10px;background:#292237;color:white;opacity:0;pointer-events:none}
+#accountOverlay .ac-status.ac-visible{opacity:1}
+#accountOverlay :focus-visible{outline:3px solid #8772ef;outline-offset:3px}
 #accountOverlay .ac-item-arr{width:16px;height:16px;fill:none;stroke:#C4C8D1;stroke-width:2;transform:rotate(180deg)}
 
 #verifyOverlay{position:fixed;top:0;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#f4f3fb;z-index:9999;overflow-y:auto;direction:rtl;font-family:'Segoe UI',Tahoma,sans-serif}
@@ -195,8 +212,9 @@ var html=`
 <div class="ac-header">
   <div class="ac-top">
     <div class="ac-top-icons">
-      <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-      <img src="https://gulfxdl.com/assets/language-Bymc3Lbd.png" alt="language">
+      <button type="button" id="acThemeBtn" class="ac-plain" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
+      <button type="button" id="acLangBtn" class="ac-plain" aria-controls="acLangPanel" aria-expanded="false"><img src="https://gulfxdl.com/assets/language-Bymc3Lbd.png" alt=""></button>
+      <div class="ac-lang-panel" id="acLangPanel" hidden><button type="button" class="ac-plain" data-ac-lang="ar" lang="ar">العربية</button><button type="button" class="ac-plain" data-ac-lang="en" lang="en">English</button></div>
     </div>
     <div class="ac-settings" id="acSettings">
       <img src="https://gulfxdl.com/assets/setting-DQ3FSC7i.png" alt="settings">
@@ -204,10 +222,13 @@ var html=`
   </div>
   <div class="ac-profile">
     <div class="ac-avatar-wrap">
-      <img src="`+GH+`avatar-CZjm-vGp.png" alt="avatar">
+      <button type="button" id="acPhotoBtn" class="ac-plain" style="width:100%;height:100%;border-radius:50%">
+      <img id="acAvatar" src="`+GH+`avatar-CZjm-vGp.png" alt="">
       <div class="ac-cam"><svg viewBox="0 0 24 24"><path d="M9 3L7.2 5H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.2L15 3H9zm3 15a5 5 0 110-10 5 5 0 010 10z"/></svg></div>
+      </button>
+      <input id="acPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
     </div>
-    <div class="ac-email">ttwt09191@gmail.com <span class="ac-vip">VIP 0</span></div>
+    <div class="ac-email"><span id="acEmail">—</span> <span class="ac-vip">VIP 0</span></div>
   </div>
 </div>
 
@@ -215,13 +236,13 @@ var html=`
   <div class="ac-ids-row">
     <div class="ac-id-group">
       <span class="ac-row-label">UID</span>
-      <span class="ac-row-val">10321280</span>
-      <svg class="ac-copy" viewBox="0 0 24 24" fill="#8A8F9C"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      <span class="ac-row-val" id="acUidValue">—</span>
+      <button type="button" id="acCopyUid" class="ac-plain ac-copy" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="#8A8F9C"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
     </div>
     <div class="ac-id-group rtl">
       <span class="ac-row-label">رمز الدعوة</span>
-      <span class="ac-row-val">F34NTY</span>
-      <svg class="ac-copy" viewBox="0 0 24 24" fill="#8A8F9C"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      <span class="ac-row-val" id="acReferralValue">—</span>
+      <button type="button" id="acCopyCode" class="ac-plain ac-copy" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="#8A8F9C"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
     </div>
   </div>
   <div class="ac-divider"></div>
@@ -247,10 +268,10 @@ var html=`
     <div class="ac-action-ic"><img src="`+GH+`Ozbsjjz.png" alt="اتفاقية الاستثمار التلقائي"></div>
     <div class="ac-action-tx">اتفاقية الاستثمار التلقائي</div>
   </div>
-  <div class="ac-action">
-    <div class="ac-action-ic"><img src="https://gulfxdl.com/assets/draw-light-Ddf7eLEI.png" alt="عجلة الحظ"></div>
-    <div class="ac-action-tx">عجلة الحظ</div>
-  </div>
+  <button type="button" class="ac-action" id="acWheel">
+    <span class="ac-action-ic"><img src="https://gulfxdl.com/assets/draw-light-Ddf7eLEI.png" alt=""></span>
+    <span class="ac-action-tx">عجلة الحظ</span>
+  </button>
   <div class="ac-action">
     <div class="ac-action-ic"><img src="`+GH+`Isbshsh.png" alt="دعوة الأصدقاء"></div>
     <div class="ac-action-tx">دعوة الأصدقاء</div>
@@ -299,6 +320,7 @@ var html=`
     <svg class="ac-item-arr" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="#C4C8D1" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
   </div>
 </div>
+<div id="acStatus" class="ac-status" role="status" aria-live="polite"></div>
 `;
 
 var overlay=document.createElement('div');
@@ -310,13 +332,197 @@ document.body.appendChild(overlay);
 var acEye=document.getElementById('acEye'),acBal=document.getElementById('acBal'),acHid=false,acReal=acBal.textContent;
 acEye.addEventListener('click',function(){acHid=!acHid;acBal.textContent=acHid?'***':acReal;});
 
-// Copy functionality
-document.querySelectorAll('#accountOverlay .ac-copy').forEach(function(c){
-  c.addEventListener('click',function(e){
-    var txt=c.previousElementSibling.textContent;
-    if(navigator.clipboard){navigator.clipboard.writeText(txt);}
-    c.style.opacity='1';setTimeout(function(){c.style.opacity='.5';},400);
+// Account enhancements. Existing account sections below are left intact.
+var accountActive=true, profile=null, stopAuth=null, stopUser=null, attemptedCode='';
+var wheelLoad=null, wheelController=new AbortController();
+var acThemeCSS=`
+html.fx-dark{background:#191922;color-scheme:dark}
+html.fx-dark body,html.fx-dark body>.container,html.fx-dark #accountOverlay{background:#20212c;color:#f4f2ff}
+html.fx-dark .navbar,html.fx-dark .gbtn,html.fx-dark .scard,html.fx-dark .ccard,
+html.fx-dark #accountOverlay :is(.ac-card,.ac-actions,.ac-menu,.ac-lang-panel){background:#2a2b39;border-color:#38394a;color:#f4f2ff}
+html.fx-dark :is(.gbtn .tx,.sec-t,.scard .tk,.scard .pr,.ccard .ex,.navbar .nitem.on),
+html.fx-dark #accountOverlay :is(.ac-row-val,.ac-action-tx,.ac-item-tx){color:#f4f2ff}
+html.fx-dark #accountOverlay .ac-header{background:linear-gradient(180deg,#483991,#5845a0,#6553ac)}
+html.fx-dark #accountOverlay :is(.ac-divider,.ac-action-ic){background:#39384c}
+html.fx-dark #accountOverlay :is(.ac-row-label,.ac-assets-label,.ac-assets-info){color:#c2bfd2}
+html.fx-dark #accountOverlay .ac-item{border-color:#38394a}
+html.fx-dark #accountOverlay .ac-balance{color:#bdb2ff}
+html.fx-dark #accountOverlay .ac-copy{color:#d4caff}
+`;
+// The home shell removes injected elements on tab exit. Keep the shared theme
+// rules in the existing main stylesheet so the color still applies on Home.
+var homeStyle=Array.from(document.head.querySelectorAll('style')).find(function(el){return el!==st;});
+if(homeStyle&&!homeStyle.dataset.fxAccountTheme){homeStyle.appendChild(document.createTextNode(acThemeCSS));homeStyle.dataset.fxAccountTheme='1';}
+if(!homeStyle)st.appendChild(document.createTextNode(acThemeCSS));
+var acRead=function(key){try{return localStorage.getItem(key);}catch(e){return null;}};
+var acStore=function(key,value){try{localStorage.setItem(key,value);}catch(e){}};
+var acLang=acRead('fx_lang')||'ar';
+var acEnglish=['Referral code','Total assets','Asset details','Account change history','Auto-invest agreement','Lucky Wheel','Invite friends','Identity verification','Coupon','My level','Activity statistics','Customer support','Download app','About','Sign out'];
+var acLabels=Array.from(overlay.querySelectorAll('.ac-id-group.rtl .ac-row-label,.ac-assets-label span,.ac-assets-info span,.ac-action-tx,.ac-item-tx'));
+var acArabic=acLabels.map(function(n){return n.textContent;});
+var acById=function(id){return overlay.querySelector('#'+id);};
+var acIsAr=function(){return acLang==='ar';};
+var acText=function(ar,en){return acIsAr()?ar:en;};
+var acLangPanel=acById('acLangPanel'), acThemeBtn=acById('acThemeBtn'), acLangBtn=acById('acLangBtn'), acPhotoBtn=acById('acPhotoBtn');
+var acEmail=acById('acEmail'), acAvatar=acById('acAvatar'), acUid=acById('acUidValue'), acCode=acById('acReferralValue');
+var acDefaultAvatar=acAvatar.src, acStatus=acById('acStatus'), statusTimer;
+var homeAvatar=document.querySelector('#avatarBtn img'), homeAvatarDefault=homeAvatar&&homeAvatar.dataset.fxOriginalAvatar;
+if(homeAvatar&&homeAvatarDefault==null){homeAvatarDefault=homeAvatar.getAttribute('src')||'';homeAvatar.dataset.fxOriginalAvatar=homeAvatarDefault;}
+function showAccountStatus(ar,en){
+  clearTimeout(statusTimer);acStatus.textContent=acText(ar,en);acStatus.classList.add('ac-visible');
+  statusTimer=setTimeout(function(){acStatus.classList.remove('ac-visible');acStatus.textContent='';},3300);
+}
+function labelControl(node,ar,en){var label=acText(ar,en);node.setAttribute('aria-label',label);node.title=label;}
+function applyAccountLanguage(){
+  overlay.lang=acIsAr()?'ar':'en';overlay.dir=acIsAr()?'rtl':'ltr';
+  acLabels.forEach(function(n,i){n.textContent=(acIsAr()?acArabic:acEnglish)[i];});
+  labelControl(acThemeBtn,'الوضع الداكن','Dark mode');labelControl(acLangBtn,'اللغة','Language');
+  labelControl(acPhotoBtn,'تغيير الصورة الشخصية','Change profile photo');
+  labelControl(acById('acCopyUid'),'نسخ معرّف الحساب','Copy account UID');
+  labelControl(acById('acCopyCode'),'نسخ رمز الدعوة','Copy referral code');
+  labelControl(acById('acSettings'),'الإعدادات','Settings');
+  acLangPanel.querySelectorAll('button').forEach(function(n){n.setAttribute('aria-pressed',String(n.dataset.acLang===(acIsAr()?'ar':'en')));});
+  if(profile)acEmail.textContent=profile.user.email||acText('لا يوجد بريد إلكتروني','No email address');
+  overlay.dispatchEvent(new CustomEvent('fx:account-language',{detail:overlay.lang}));
+}
+function applyAccountTheme(dark){
+  document.documentElement.classList.toggle('fx-dark',dark);acThemeBtn.setAttribute('aria-pressed',String(dark));
+}
+applyAccountTheme(acRead('fx_theme')==='dark');
+applyAccountLanguage();
+acThemeBtn.addEventListener('click',function(){var dark=!document.documentElement.classList.contains('fx-dark');acStore('fx_theme',dark?'dark':'light');applyAccountTheme(dark);});
+function setLangOpen(open){acLangPanel.hidden=!open;acLangBtn.setAttribute('aria-expanded',String(open));}
+acLangBtn.addEventListener('click',function(){setLangOpen(acLangPanel.hidden);if(!acLangPanel.hidden)acLangPanel.querySelector('[aria-pressed=true]').focus();});
+overlay.addEventListener('keydown',function(e){if(e.key==='Escape'&&!acLangPanel.hidden){setLangOpen(false);acLangBtn.focus();}});
+overlay.addEventListener('click',function(e){if(!e.target.closest('#acLangPanel,#acLangBtn'))setLangOpen(false);});
+acLangPanel.addEventListener('click',async function(e){
+  var btn=e.target.closest('[data-ac-lang]');if(!btn)return;
+  var chosen=btn.dataset.acLang;acLang=chosen;acStore('fx_lang',chosen);
+  if(typeof curLang!=='undefined'&&typeof window.__applyLang==='function'){
+    curLang=chosen;window.__applyLang();
+    document.querySelectorAll('#lsL [data-c]').forEach(function(n){n.classList.toggle('on',n.dataset.c===chosen);});
+  }
+  applyAccountLanguage();setLangOpen(false);acLangBtn.focus();
+  var p=profile;if(!p){acStore('fx_lang_lock','1');return;}
+  try{await p.fs.setDoc(p.ref,{lang:chosen},{merge:true});try{localStorage.removeItem('fx_lang_lock');}catch(e){}}
+  catch(e){acStore('fx_lang_lock','1');if(accountActive)showAccountStatus('تغيّرت اللغة هنا، لكن لم تُحفظ على الحساب.','Language changed here but was not saved to the account.');}
+});
+async function acCopy(text){
+  if(!text)throw new Error('empty');
+  try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){await navigator.clipboard.writeText(text);return;}}catch(e){}
+  var box=document.createElement('textarea'),before=document.activeElement;box.value=text;box.readOnly=true;
+  box.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  document.body.appendChild(box);
+  try{box.focus();box.select();box.setSelectionRange(0,text.length);if(!document.execCommand('copy'))throw new Error('copy');}
+  finally{box.remove();if(before&&before.isConnected)before.focus({preventScroll:true});}
+}
+[[acById('acCopyUid'),acUid],[acById('acCopyCode'),acCode]].forEach(function(pair){
+  pair[0].addEventListener('click',async function(){
+    try{await acCopy(pair[1].textContent);showAccountStatus('تم النسخ','Copied');}
+    catch(e){showAccountStatus('تعذّر النسخ. يمكنك تحديد النص ونسخه يدويًا.','Copy failed. You can select and copy the text manually.');}
   });
+});
+function setValue(node,btn,value){node.textContent=value||'—';btn.disabled=!value;}
+function updateProfileAvatar(src){acAvatar.src=src||acDefaultAvatar;if(homeAvatar&&homeAvatarDefault)homeAvatar.src=src||homeAvatarDefault;}
+function safeAvatar(src){return typeof src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(src)&&src.length<=90000?src:'';}
+function authPhoto(user){try{var u=new URL(user.photoURL);return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
+function existingCode(v){var c=[v.referralCode,v.inviteCode,v.invitationCode].find(function(value){return typeof value==='string'&&value.trim();});return c?c.trim():'';}
+async function makeCode(uid){
+  var bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('FXTEM-referral:v1:'+uid));
+  return Array.from(new Uint8Array(bytes).slice(0,8),function(n){return n.toString(16).padStart(2,'0');}).join('').toUpperCase();
+}
+function renderProfile(p,data){
+  if(profile!==p||!accountActive)return;
+  var nid=data.numberId==null?'':String(data.numberId), code=existingCode(data);
+  setValue(acUid,acById('acCopyUid'),nid);setValue(acCode,acById('acCopyCode'),code);
+  var b=Number(data.balance||0);acReal=Number.isFinite(b)?'$'+b.toFixed(2):'—';acBal.textContent=acHid?'***':acReal;
+  updateProfileAvatar(safeAvatar(data.acProfilePhoto)||authPhoto(p.user));
+  if(!code&&attemptedCode!==p.user.uid){
+    attemptedCode=p.user.uid;
+    (async function(){
+      try{
+        var generated=await makeCode(p.user.uid);
+        if(profile!==p||!accountActive)return;
+        await p.fs.runTransaction(p.db,async function(tx){
+          var s=await tx.get(p.ref);if(!existingCode(s.data()||{}))tx.set(p.ref,{referralCode:generated},{merge:true});
+        });
+      }catch(e){if(profile===p&&accountActive)showAccountStatus('تعذّر حفظ رمز الدعوة.','Could not save the referral code.');}
+    })();
+  }
+}
+var acFile=acById('acPhotoInput'), savingPhoto=false;
+acPhotoBtn.addEventListener('click',function(){acFile.click();});
+async function resizeAvatar(file){
+  if(!/^image\/(jpe?g|png|webp|gif|avif)$/i.test(file.type)||file.size>15*1024*1024)throw new Error('type');
+  var url=URL.createObjectURL(file);
+  try{
+    var img=new Image();await new Promise(function(done,fail){img.onload=done;img.onerror=fail;img.src=url;});
+    var side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)throw new Error('image');
+    var canvas=document.createElement('canvas');canvas.width=canvas.height=224;
+    var ctx=canvas.getContext('2d');ctx.fillStyle='#eee9fb';ctx.fillRect(0,0,224,224);
+    ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,224,224);
+    var src=canvas.toDataURL('image/jpeg',.82);if(!safeAvatar(src))src=canvas.toDataURL('image/jpeg',.55);
+    if(!safeAvatar(src))throw new Error('image');return src;
+  }finally{URL.revokeObjectURL(url);}
+}
+acFile.addEventListener('change',async function(){
+  var file=acFile.files[0];acFile.value='';if(!file||savingPhoto)return;
+  var p=profile;if(!p){showAccountStatus('سجّل الدخول أولًا.','Sign in first.');return;}
+  savingPhoto=true;acPhotoBtn.disabled=true;
+  try{
+    var photo=await resizeAvatar(file);if(!accountActive||profile!==p)return;
+    await p.fs.setDoc(p.ref,{acProfilePhoto:photo},{merge:true});
+    if(accountActive&&profile===p)showAccountStatus('تم حفظ الصورة','Photo saved');
+  }catch(e){if(accountActive)showAccountStatus('تعذّر حفظ الصورة. اختر صورة مدعومة أقل من 15 ميغابايت.','Could not save the photo. Use a supported image under 15 MB.');}
+  finally{savingPhoto=false;acPhotoBtn.disabled=false;}
+});
+(async function bindAccountFirebase(){
+  var sdk='https://www.gstatic.com/firebasejs/12.18.0/';
+  try{
+    var m=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')]);
+    var app;
+    for(var i=0;i<40&&accountActive;i++){
+      try{app=m[0].getApp();break;}catch(e){await new Promise(function(r){setTimeout(r,250);});}
+    }
+    if(!accountActive)return;
+    if(!app)throw new Error('Firebase app not initialized by homepage');
+    var auth=m[1].getAuth(app), fs=m[2], db=fs.getFirestore(app);
+    stopAuth=m[1].onAuthStateChanged(auth,function(user){
+      if(stopUser){stopUser();stopUser=null;}profile=null;attemptedCode='';
+      setValue(acUid,acById('acCopyUid'),'');setValue(acCode,acById('acCopyCode'),'');
+      acReal='—';acBal.textContent=acHid?'***':acReal;
+      acEmail.textContent=user?(user.email||acText('لا يوجد بريد إلكتروني','No email address')):acText('غير مسجّل الدخول','Not signed in');
+      updateProfileAvatar(user?authPhoto(user):'');
+      if(!user||!accountActive)return;
+      var p={app:app,user:user,fs:fs,db:db,ref:fs.doc(db,'users',user.uid)};profile=p;
+      stopUser=fs.onSnapshot(p.ref,function(s){renderProfile(p,s.data()||{});},function(){if(accountActive&&profile===p)showAccountStatus('تعذّر تحميل بيانات الحساب.','Could not load account data.');});
+    });
+  }catch(e){if(accountActive)showAccountStatus('تعذّر الاتصال ببيانات الحساب.','Could not connect to account data.');}
+})();
+var acWheel=acById('acWheel');
+acWheel.addEventListener('click',async function(){
+  if(wheelLoad)return;
+  if(typeof overlay.fxOpenWheel==='function'){overlay.fxOpenWheel();return;}
+  acWheel.setAttribute('aria-busy','true');
+  wheelLoad=(async function(){
+    try{
+      var url=new URL('luck-wheel.js',document.baseURI);
+      var response=await fetch(url,{signal:wheelController.signal,credentials:'same-origin'});
+      if(!response.ok)throw new Error('Load');
+      var text=await response.text();if(!accountActive||!overlay.isConnected)return;
+      var script=document.createElement('script');script.textContent=text+'\n//# sourceURL='+url.href;
+      overlay.appendChild(script);
+      if(typeof overlay.fxOpenWheel!=='function'){script.remove();throw new Error('Mount');}
+      overlay.fxOpenWheel();
+    }catch(e){if(accountActive)showAccountStatus('تعذّر فتح عجلة الحظ. حاول مرة أخرى.','Could not open the Lucky Wheel. Try again.');}
+    finally{wheelLoad=null;acWheel.removeAttribute('aria-busy');}
+  })();
+  await wheelLoad;
+});
+overlay.fxWheelContext={getProfile:function(){return profile;},copy:acCopy};
+if(typeof window.__regCleanup==='function')window.__regCleanup(function(){
+  accountActive=false;wheelController.abort();clearTimeout(statusTimer);if(stopAuth)stopAuth();if(stopUser)stopUser();
+  if(typeof overlay.fxDestroyWheel==='function')overlay.fxDestroyWheel();
 });
 
 // Action buttons feedback
