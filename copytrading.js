@@ -200,7 +200,10 @@ var CT_DAILY_SIGNAL_LIMIT=3;
 function ctBlocked(){return !FB.ready||!FB.user}
 function ctFmt(n){return (+n).toFixed(2)}
 function ctTodayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function ctShowBalance(){document.getElementById('ctAvail').innerHTML=ctFmt(FB.balance)+' <span>USD</span>'}
+function ctShowBalance(){
+document.getElementById('ctAvail').innerHTML=ctFmt(FB.balance)+' <span>USD</span>';
+if(sh.classList.contains('ct-on')&&sig.value.trim())ctFillMax();
+}
 /* عرض إجمالي الربح التراكمي + ربح اليوم في البطاقة الرئيسية */
 function ctRenderCard(){
 document.getElementById('ctTot').innerHTML=ctFmt(FB.totalProfit)+' <span>USD</span>';
@@ -243,7 +246,7 @@ if(root&&root.parentNode)root.parentNode.removeChild(root);
 });
 }).catch(function(e){console.error('Firebase init error',e)});
 /* ================= /Firebase ================= */
-var ovl=document.getElementById('ctOvl'),sh=document.getElementById('ctSheet'),amt=document.getElementById('ctAmt'),pg=document.getElementById('ctPage'),pg2=document.getElementById('ctPage2'),spin=document.getElementById('ctSpin'),emp=document.getElementById('ctEmp'),list=document.getElementById('ctList'),win=document.getElementById('ctWin'),boot=document.getElementById('ctBoot');
+var ovl=document.getElementById('ctOvl'),sh=document.getElementById('ctSheet'),amt=document.getElementById('ctAmt'),sig=document.getElementById('ctSig'),pg=document.getElementById('ctPage'),pg2=document.getElementById('ctPage2'),spin=document.getElementById('ctSpin'),emp=document.getElementById('ctEmp'),list=document.getElementById('ctList'),win=document.getElementById('ctWin'),boot=document.getElementById('ctBoot');
 /* ===== شاشة التحميل عند فتح الصفحة: ربع ثانية وتختفي ===== */
 setTimeout(function(){
 boot.classList.add('ct-off');
@@ -275,29 +278,31 @@ if(ctHidden[i][1])ctHidden[i][0].style.display=ctHidden[i][1];
 }
 ctHidden=[];
 }
-/* ===== شريط "نجاح الاستخدام" الشفاف بنص الشاشة (لا يحجب أي شيء) ===== */
+/* ===== تنبيه داخل الصفحة بنفس تصميم رسالة نجاح الاستخدام ===== */
 var ctWinT=null;
-function ctWinShow(){
+function ctWinShow(message){
+win.querySelector('.ct-wt').textContent=message||'نجاح الاستخدام';
 win.classList.add('ct-on');
 if(ctWinT)clearTimeout(ctWinT);
 ctWinT=setTimeout(function(){win.classList.remove('ct-on')},2000);
 }
-function openS(){if(ctBlocked()){alert('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً');return}ctHideBar();ovl.classList.add('ct-on');sh.classList.add('ct-on');root.style.overflow='hidden'}
+function openS(){if(ctBlocked()){alert('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً');return}ctHideBar();ovl.classList.add('ct-on');sh.classList.add('ct-on');root.style.overflow='hidden';if(sig.value.trim())ctFillMax()}
 function closeS(){ovl.classList.remove('ct-on');sh.classList.remove('ct-on');root.style.overflow='';ctShowBar()}
 root.querySelectorAll('.ct-sec .ct-head').forEach(function(h){h.onclick=openS});
 ovl.onclick=closeS;
 document.getElementById('ctCnl').onclick=closeS;
-document.getElementById('ctMx').onclick=function(){amt.value=document.getElementById('ctAvail').textContent.trim().split(' ')[0];markChip()};
+function ctFillMax(){amt.value=ctFmt(FB.balance);markChip()}
+document.getElementById('ctMx').onclick=ctFillMax;
+sig.oninput=function(){if(sig.value.trim())ctFillMax()};
 root.querySelectorAll('.ct-chips div').forEach(function(c){c.onclick=function(){amt.value=c.dataset.v;markChip()}});
 function markChip(){root.querySelectorAll('.ct-chips div').forEach(function(c){c.classList.toggle('ct-sel',c.dataset.v===amt.value)})}
 amt.oninput=markChip;
 document.getElementById('ctAgr').onclick=function(){this.classList.toggle('ct-off')};
 document.getElementById('ctOk').onclick=function(){
 if(ctBlocked())return alert('يجب تسجيل الدخول بالبريد الإلكتروني وكلمة المرور أولاً');
-var code=document.getElementById('ctSig').value.trim();
+var code=sig.value.trim();
 if(!code)return alert('الرجاء إدخال رمز الإشارة');
-var amtV=+amt.value;
-if(!amt.value||amtV<=0)return alert('الرجاء إدخال مبلغ النسخ');
+ctFillMax();
 if(document.getElementById('ctAgr').classList.contains('ct-off'))return alert('يجب الموافقة على اتفاقية تتبع النسخ');
 var okBtn=document.getElementById('ctOk');
 okBtn.disabled=true;
@@ -311,11 +316,15 @@ if(cd.active===false){okBtn.disabled=false;return alert('هذا الرمز مع�
 return FB.runTx(FB.fs,function(tx){
 return tx.get(userRef).then(function(us){
 var ud=us.exists()?us.data():{};
-var log=ud.sigLog||{};
-if(log[code]!==undefined&&log[code]!==null)throw 'USED';
 var tk=ctTodayKey();
 var dailyCount=(ud.ctDailyKey===tk)?(parseInt(ud.ctDailyCount,10)||0):0;
 if(dailyCount>=CT_DAILY_SIGNAL_LIMIT)throw 'DAILY_LIMIT';
+var log=ud.sigLog||{};
+var recs=(ud.ctRecs||[]).slice();
+/* دعم السجلات القديمة التي كانت تحفظ الرمز باسم حقل منقّط. */
+if(Object.prototype.hasOwnProperty.call(log,code)||
+Object.prototype.hasOwnProperty.call(ud,'sigLog.'+code)||
+recs.some(function(r){return r&&r.code===code}))throw 'USED';
 var bal=parseFloat(ud.balance)||0;
 if(bal<200)throw 'MIN_BALANCE';
 /* النسب ثابتة لكل إشارة، ولا نستخدم القيم القديمة المخزنة في وثائق الرموز */
@@ -325,10 +334,10 @@ var nb=+(bal+profit).toFixed(2);
 var tp=+((parseFloat(ud.totalProfit)||0)+profit).toFixed(2);
 var dp=(ud.dayKey===tk)?(parseFloat(ud.dayProfit)||0):0;
 dp=+(dp+profit).toFixed(2);
-var recs=(ud.ctRecs||[]).slice();
-recs.push({code:code,amt:amtV,rate:rate,profit:profit,time:now});
+recs.push({code:code,amt:bal,rate:rate,profit:profit,time:now});
 var upd={balance:nb,totalProfit:tp,dayProfit:dp,dayKey:tk,ctRecs:recs,ctDailyKey:tk,ctDailyCount:dailyCount+1};
-upd['sigLog.'+code]=now;
+/* set مع merge يدمج الخريطة المتداخلة ولا يفسّر النقطة في اسم الحقل كمسار. */
+if(!/^__.*__$/.test(code))upd.sigLog={[code]:now};
 tx.set(userRef,upd,{merge:true});
 return {balance:nb,totalProfit:tp,dayProfit:dp,dailyCount:dailyCount+1};
 });
@@ -344,9 +353,9 @@ closeS();
 ctWinShow();
 }).catch(function(e){
 okBtn.disabled=false;
-if(e==='USED')return alert('لقد استخدمت هذا الرمز من قبل في حسابك');
+if(e==='USED')return ctWinShow('لقد استخدمت هذا الرمز من قبل في حسابك');
 if(e==='MIN_BALANCE')return alert('الحد الأدنى للرصيد لاستخدام الإشارات هو 200 USD');
-if(e==='DAILY_LIMIT')return alert('أكملت إشارات اليوم الثلاث. يمكنك استخدام 3 إشارات جديدة بعد بداية اليوم التالي.');
+if(e==='DAILY_LIMIT')return ctWinShow('أكملت إشارات اليوم الثلاث');
 console.error(e);
 alert('حدث خطأ أثناء معالجة الطلب، حاول مرة أخرى');
 });
