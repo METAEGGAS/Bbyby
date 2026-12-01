@@ -379,9 +379,9 @@ async function initVerify(vo){
 const {initializeApp}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js");
 const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js");
 const {getFirestore,doc,setDoc,onSnapshot}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js");
-const {getStorage,ref,uploadString,getDownloadURL}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js");
+
 const app=initializeApp({apiKey:"AIzaSyBvzfJOOjRFZnTgTUrwEZQPr8Ba7zKKlNg",authDomain:"hhhxh-5ebe4.firebaseapp.com",projectId:"hhhxh-5ebe4",storageBucket:"hhhxh-5ebe4.firebasestorage.app",messagingSenderId:"79243000696",appId:"1:79243000696:web:ee0fb2d2ccce791954e68d",measurementId:"G-08BR6LN6PT"});
-const auth=getAuth(app),db=getFirestore(app),st=getStorage(app);
+const auth=getAuth(app),db=getFirestore(app);
 window.Cs=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","DR Congo","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 window.Ds=["بطاقة الهوية","جواز السفر","رخصة القيادة"];window.cSel=Cs.indexOf("United States");window.dSel=-1;window.fD="";window.bD="";window.lock=false;window.uid=null;window.subd=false;
 const CK='<span class="ck"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>';
@@ -409,7 +409,7 @@ window.prev=function(inp,img){
 function lockUI(v){lock=v;document.getElementById('nm').disabled=v;document.getElementById('idn').disabled=v;document.getElementById('sB').disabled=v;document.getElementById('uF').classList.toggle('dis',v);document.getElementById('uB').classList.toggle('dis',v);document.getElementById('rC').style.pointerEvents=v?'none':'';document.getElementById('rD').style.pointerEvents=v?'none':''}
 function saveDraft(){if(subd||!uid)return;try{localStorage.setItem('vd_'+uid,JSON.stringify({rejectedRequest:rejectedRequest,country:Cs[cSel],name:document.getElementById('nm').value,docType:dSel>=0?Ds[dSel]:'',idNumber:document.getElementById('idn').value,fD:fD,bD:bD}))}catch(e){}}
 function loadDraft(){if(!uid)return;try{var s=localStorage.getItem('vd_'+uid);if(s){var d=JSON.parse(s);if((d.rejectedRequest==null?null:d.rejectedRequest)!==rejectedRequest)return false;fillData(d);if(d.fD){fD=d.fD;document.getElementById('fImg').src=d.fD}if(d.bD){bD=d.bD;document.getElementById('bImg').src=d.bD}return true}}catch(e){}return false}
-function fillData(d){if(d.name!=null)document.getElementById('nm').value=d.name||'';if(d.idNumber!=null)document.getElementById('idn').value=d.idNumber||'';if(d.country){var i=Cs.indexOf(d.country);if(i>=0){cSel=i;document.getElementById('cVal').textContent=d.country}}if(d.docType){var j=Ds.indexOf(d.docType);if(j>=0){dSel=j;document.getElementById('dVal').textContent=d.docType;document.getElementById('dVal').style.color='#1c1c22'}}if(d.frontUrl)document.getElementById('fImg').src=d.frontUrl;if(d.backUrl)document.getElementById('bImg').src=d.backUrl}
+function fillData(d){if(d.name!=null)document.getElementById('nm').value=d.name||'';if(d.idNumber!=null)document.getElementById('idn').value=d.idNumber||'';if(d.country){var i=Cs.indexOf(d.country);if(i>=0){cSel=i;document.getElementById('cVal').textContent=d.country}}if(d.docType){var j=Ds.indexOf(d.docType);if(j>=0){dSel=j;document.getElementById('dVal').textContent=d.docType;document.getElementById('dVal').style.color='#1c1c22'}}if(d.frontBase64||d.frontUrl)document.getElementById('fImg').src=d.frontBase64||d.frontUrl;if(d.backBase64||d.backUrl)document.getElementById('bImg').src=d.backBase64||d.backUrl}
 document.addEventListener('input',function(e){if(e.target.id=='nm'||e.target.id=='idn')saveDraft()});
 var unsubscribe=null, watchId=0, attempt=null, lastState=null, rejectedRequest=null;
 var pendingText='جاري التحقق من بياناتك', approvedText='تم تحقق من بياناتك بنجاح امضي قدما';
@@ -447,6 +447,22 @@ function showStoredState(state,requestId){
   }
   subd=false;lockUI(false);showVerifyView(vo,'form');
 }
+// ضغط الصور لتناسب حد Firestore (حجم المستند الأقصى 1MiB) ثم حفظها كـ Data URL داخل Firestore
+async function prepareImageForFirestore(dataUrl){
+  var img=new Image();
+  await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=function(){reject(new Error('تعذّر قراءة إحدى الصور'))};img.src=dataUrl});
+  var canvas=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(img.width,img.height));
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  var ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  var quality=.72,result=canvas.toDataURL('image/jpeg',quality);
+  while(result.length>420000&&quality>.4){quality-=.08;result=canvas.toDataURL('image/jpeg',quality)}
+  while(result.length>420000&&(canvas.width>500||canvas.height>500)){
+    canvas.width=Math.max(1,Math.round(canvas.width*.8));canvas.height=Math.max(1,Math.round(canvas.height*.8));
+    ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);result=canvas.toDataURL('image/jpeg',quality);
+  }
+  if(result.length>480000)throw new Error('حجم الصورة كبير؛ يرجى اختيار صورة أصغر');
+  return result;
+}
 window.sub=async function(){
   if(lock||!uid||vo.getAttribute('data-verify-view')!=='form')return;
   var n=document.getElementById('nm').value.trim(),d=document.getElementById('idn').value.trim();
@@ -455,12 +471,11 @@ window.sub=async function(){
   var country=Cs[cSel],docType=Ds[dSel],front=fD,back=bD;
   attempt=request;subd=true;lockUI(true);showVerifyView(vo,'loading');
   try{
-    var fr=ref(st,'ids/'+request.uid+'/front.jpg'),br=ref(st,'ids/'+request.uid+'/back.jpg');
-    await uploadString(fr,front,'data_url');var fU=await getDownloadURL(fr);
+    var frontBase64=await prepareImageForFirestore(front);
     if(attempt!==request||uid!==request.uid)return;
-    await uploadString(br,back,'data_url');var bU=await getDownloadURL(br);
+    var backBase64=await prepareImageForFirestore(back);
     if(attempt!==request||uid!==request.uid)return;
-    await setDoc(doc(db,'verifications',request.uid),{uid:request.uid,country:country,name:n,docType:docType,idNumber:d,frontUrl:fU,backUrl:bU,status:'pending',createdAt:request.createdAt});
+    await setDoc(doc(db,'verifications',request.uid),{uid:request.uid,country:country,name:n,docType:docType,idNumber:d,frontBase64:frontBase64,backBase64:backBase64,imageFormat:'image/jpeg',status:'pending',createdAt:request.createdAt});
     if(attempt===request&&uid===request.uid){attempt=null;clearDraft();refreshVerify()}
   }catch(e){
     if(attempt!==request||uid!==request.uid)return;
