@@ -402,15 +402,54 @@ async function acCopy(text){
   });
 });
 function setValue(node,btn,value){node.textContent=value||'—';btn.disabled=!value;}
-var teamStyle="#accountOverlay #acTeamPanel .tmin{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:46px}\n#accountOverlay #acTeamPanel .tmt{display:flex;align-items:center;justify-content:space-between;padding:20px 18px 4px}\n#accountOverlay #acTeamPanel .tmt h1{font-size:21px;font-weight:700;color:#fff;flex:1;text-align:center}\n#accountOverlay #acTeamPanel .tmb{width:44px;height:44px;border-radius:13px;background:rgba(150,195,245,.18);border:1px solid rgba(170,210,250,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 3px rgba(200,230,255,.35),0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;position:relative;z-index:6;pointer-events:auto}\n#accountOverlay #acTeamPanel .tmb img{width:24px;height:24px;object-fit:contain;pointer-events:none}\n#accountOverlay #acTeamPanel .tmsp{width:44px;height:44px;flex-shrink:0}\n#accountOverlay #acTeamPanel .rql{margin:12px 22px 8px;font-size:16px;font-weight:700;color:#dfe9f7;text-align:right}\n#accountOverlay #acTeamPanel .rqf{margin:0 18px;background:rgba(8,16,32,.92);border:1px solid rgba(110,165,235,.22);border-radius:16px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;text-align:left;box-shadow:inset 0 1px 3px rgba(150,200,255,.12),0 2px 8px rgba(0,0,0,.3)}\n#accountOverlay #acTeamPanel .rqf b{font-size:17px;font-weight:800;color:#fff;letter-spacing:1.5px}\n#accountOverlay #acTeamPanel .rqf .rqlink{font-size:13.5px;font-weight:700;color:#fff;letter-spacing:.3px;word-break:break-all;flex:1}\n#accountOverlay #acTeamPanel .rqc{color:#31c8f5;font-size:21px;cursor:pointer;flex-shrink:0;line-height:1}\n#accountOverlay #acTeamPanel .rqq{background:#fff;border-radius:16px;padding:10px;width:178px;margin:14px auto 0;box-shadow:0 8px 22px rgba(0,0,0,.35)}\n#accountOverlay #acTeamPanel .rqq img{width:100%;display:block}\n#accountOverlay #acTeamPanel .rqh{margin:10px 26px 0;text-align:center;font-size:13px;color:#9fb3d1;line-height:1.8}\n#accountOverlay #acTeamPanel .rqbtn{display:block;width:calc(100% - 36px);margin:14px 18px 0;background:#1567f0;color:#fff;border:none;border-radius:16px;padding:17px;font-size:16.5px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(10,60,160,.45)}\n#accountOverlay #acTeamPanel .lvwrap{margin:20px 0 0;direction:ltr}\n#accountOverlay #acTeamPanel .lvbox{margin:14px 10px 0;background:rgba(10,20,40,.55);border:1px solid rgba(110,165,235,.14);border-radius:18px;overflow:hidden}\n#accountOverlay #acTeamPanel .lvhead{display:flex;padding:15px 18px;font-size:13.5px;font-weight:700;color:#aab9d4}\n#accountOverlay #acTeamPanel .lvhead span{flex:1;text-align:left}\n#accountOverlay #acTeamPanel .lvhead span:nth-child(2){text-align:center}\n#accountOverlay #acTeamPanel .lvhead span:nth-child(3){text-align:right}\n#accountOverlay #acTeamPanel .lvbody{position:relative;padding:4px 0 10px;text-align:center}\n#accountOverlay #acTeamPanel .lvnd{margin-top:16px;font-size:15px;color:#7c8db0;font-weight:600}\n#accountOverlay #acTeamPanel .lvmore{padding:22px 0 16px;text-align:center;font-size:13.5px;color:#6b7c9e}\n#accountOverlay #acTeamPanel{position:fixed;inset:0;z-index:15;max-width:520px;margin:0 auto;overflow:auto;overscroll-behavior:contain;color:#fff;background:linear-gradient(180deg,rgba(18,58,120,.30),rgba(12,36,80,.14) 18%,rgba(8,14,26,0) 42%),radial-gradient(ellipse 120% 60% at 50% -10%,#0f5299 0%,#0a3268 26%,#06173f 50%,#040d1e 75%,#02060f 100%);font-family:'Segoe UI',Tahoma,Arial,sans-serif;box-sizing:border-box;color-scheme:dark}\n#accountOverlay #acTeamPanel[hidden],#accountOverlay #acTeamPanel [hidden]{display:none!important}\n#accountOverlay #acTeamPanel *,#accountOverlay #acInvite{box-sizing:border-box}\n#accountOverlay #acInvite{font:inherit;border:0;background:none;color:inherit;width:100%}\n#accountOverlay #acTeamPanel .tmb{order:-1;color:#fff;background:linear-gradient(135deg,#1e6bd6,#3a8bff);border-color:#2f7ef0;font-size:24px}\n#accountOverlay #acTeamPanel .tmsp{order:1}\n#accountOverlay #acTeamPanel .tmt h1{margin:0}\n#accountOverlay #acTeamPanel .rqc{border:0;background:transparent;padding:2px;font-family:inherit}\n#accountOverlay #acTeamPanel button:disabled{opacity:.45;cursor:default}\n#accountOverlay #acTeamPanel .rqq canvas{width:100%;display:block}\n#accountOverlay #acTeamPanel .rqf :is(b,.rqlink){user-select:text}\n#accountOverlay #acTeamPanel [data-team-status]:empty,#accountOverlay #acTeamPanel [data-team-referrer]:empty{display:none}\n#accountOverlay #acTeamPanel .ac-team-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:1px solid rgba(255,255,255,.07);padding:12px 18px;color:#e8eef8;font-size:13px}\n#accountOverlay #acTeamPanel .ac-team-row span:first-child{text-align:left;overflow-wrap:anywhere}\n#accountOverlay #acTeamPanel .ac-team-row span:nth-child(2){text-align:center;color:#2fd07f}\n#accountOverlay #acTeamPanel .ac-team-row span:last-child{text-align:right;color:#9fb0cc}\n";
+var teamStyle=`
+#accountOverlay #acTeamPanel{--tm-bg:#F5F6FA;--tm-card:#fff;--tm-text:#1a1a1a;--tm-muted:#626779;--tm-line:#ECEEF4;--tm-soft:#EEE9FB;--tm-accent:#5546B1;--tm-action:#6355C6;--tm-head-text:#22184e;--tm-header:linear-gradient(180deg,#8B7FE8 0%,#9B8FF0 50%,#A99EF5 100%);--tm-shadow:0 4px 16px rgba(0,0,0,.06);position:fixed;inset:0;z-index:15;max-width:480px;margin:0 auto;overflow:auto;overscroll-behavior:contain;background:var(--tm-bg);color:var(--tm-text);font-family:inherit;color-scheme:light}
+html.fx-dark #accountOverlay #acTeamPanel{--tm-bg:#20212c;--tm-card:#2a2b39;--tm-text:#f4f2ff;--tm-muted:#c2bfd2;--tm-line:#38394a;--tm-soft:#39384c;--tm-accent:#bdb2ff;--tm-action:#6355C6;--tm-head-text:#fff;--tm-header:linear-gradient(180deg,#483991,#5845a0,#6553ac);--tm-shadow:0 4px 16px rgba(0,0,0,.2);color-scheme:dark}
+#accountOverlay #acTeamPanel[hidden],#accountOverlay #acTeamPanel [hidden]{display:none!important}
+#accountOverlay #acTeamPanel,#accountOverlay #acTeamPanel *,#accountOverlay #acInvite{box-sizing:border-box}
+#accountOverlay #acInvite{font:inherit;border:0;background:none;color:inherit;width:100%}
+#accountOverlay #acTeamPanel .tmin{min-height:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#accountOverlay #acTeamPanel .tmt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 46px;background:var(--tm-header);color:var(--tm-head-text)}
+#accountOverlay #acTeamPanel .tmt h1{flex:1;margin:0;text-align:center;font-size:20px;line-height:1.4;font-weight:800}
+#accountOverlay #acTeamPanel .tmb,#accountOverlay #acTeamPanel .tmsp{width:44px;height:44px;flex:0 0 44px}
+#accountOverlay #acTeamPanel .tmb{order:-1;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:12px;color:inherit;background:rgba(255,255,255,.23);font:inherit;font-size:24px;cursor:pointer}
+#accountOverlay #acTeamPanel .tmsp{order:1}
+#accountOverlay #acTeamPanel .tm-card,#accountOverlay #acTeamPanel .lvbox{background:var(--tm-card);border:1px solid var(--tm-line);border-radius:14px;box-shadow:var(--tm-shadow)}
+#accountOverlay #acTeamPanel .tm-card{position:relative;margin:-28px 16px 0;padding:16px}
+#accountOverlay #acTeamPanel .rql{margin:12px 0 7px;font-size:14px;font-weight:700}
+#accountOverlay #acTeamPanel .rql:first-child{margin-top:0}
+#accountOverlay #acTeamPanel .rqf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:12px;direction:ltr;text-align:left}
+#accountOverlay #acTeamPanel .rqf b{font-size:17px;font-weight:800;letter-spacing:1.5px;color:var(--tm-accent)}
+#accountOverlay #acTeamPanel .rqlink{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:600}
+#accountOverlay #acTeamPanel .rqf :is(b,.rqlink){user-select:text}
+#accountOverlay #acTeamPanel .rqc{flex:0 0 38px;min-height:38px;border:0;border-radius:8px;background:var(--tm-soft);color:var(--tm-accent);font:inherit;font-size:20px;line-height:1;cursor:pointer}
+#accountOverlay #acTeamPanel button:disabled{opacity:.45;cursor:default}
+#accountOverlay #acTeamPanel button:focus-visible{outline:2px solid var(--tm-accent);outline-offset:2px}
+#accountOverlay #acTeamPanel .rqq{width:178px;max-width:100%;margin:14px auto 0;padding:7px;border:1px solid var(--tm-line);border-radius:12px;background:#fff}
+#accountOverlay #acTeamPanel .rqq canvas{display:block;width:100%}
+#accountOverlay #acTeamPanel .rqh{margin:10px 0 0;text-align:center;font-size:13px;color:var(--tm-muted);line-height:1.7}
+#accountOverlay #acTeamPanel [data-team-status]:empty,#accountOverlay #acTeamPanel [data-team-referrer]:empty{display:none}
+#accountOverlay #acTeamPanel .rqbtn{display:block;width:100%;min-height:44px;margin:12px 0 0;padding:10px;border:0;border-radius:12px;background:var(--tm-action);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#accountOverlay #acTeamPanel .lvwrap{margin:14px 16px 0;direction:ltr}
+#accountOverlay #acTeamPanel .lvbox{overflow:hidden}
+#accountOverlay #acTeamPanel .lvhead,#accountOverlay #acTeamPanel .ac-team-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:4px;padding:12px;font-size:13px}
+#accountOverlay #acTeamPanel .lvhead{background:var(--tm-soft);color:var(--tm-muted);font-weight:800}
+#accountOverlay #acTeamPanel .ac-team-row{border-top:1px solid var(--tm-line);font-variant-numeric:tabular-nums}
+#accountOverlay #acTeamPanel :is(.lvhead,.ac-team-row) span:first-child{text-align:left;overflow-wrap:anywhere}
+#accountOverlay #acTeamPanel :is(.lvhead,.ac-team-row) span:nth-child(2){text-align:center;overflow-wrap:anywhere}
+#accountOverlay #acTeamPanel :is(.lvhead,.ac-team-row) span:last-child{text-align:right;overflow-wrap:anywhere}
+#accountOverlay #acTeamPanel .ac-team-row span:nth-child(2){color:var(--tm-accent);font-weight:800}
+#accountOverlay #acTeamPanel .ac-team-row span:last-child,#accountOverlay #acTeamPanel .lvnd,#accountOverlay #acTeamPanel .lvmore{color:var(--tm-muted)}
+#accountOverlay #acTeamPanel .lvnd,#accountOverlay #acTeamPanel .lvmore{padding:14px 10px;text-align:center;font-size:13px}
+`;
 st.appendChild(document.createTextNode(teamStyle));
 var team=document.createElement('section');
 team.id='acTeamPanel';team.hidden=true;team.dir='rtl';team.lang='ar';team.setAttribute('aria-labelledby','acTeamTitle');
 team.innerHTML=`<div class="tmin"><div class="tmt"><div class="tmsp"></div><h1 id="acTeamTitle">نظام مكافأة المنصة</h1><button class="tmb" type="button" aria-label="رجوع">→</button></div>
-<div class="rql">رمز الإحالة الخاص بي</div><div class="rqf"><b data-team-code>—</b><button class="rqc" data-copy="code" type="button" aria-label="نسخ الرمز" disabled>⧉</button></div>
+<div class="tm-card"><div class="rql">رمز الإحالة الخاص بي</div><div class="rqf"><b data-team-code>—</b><button class="rqc" data-copy="code" type="button" aria-label="نسخ الرمز" disabled>⧉</button></div>
 <div class="rql">رابط الإحالة الخاص بي</div><div class="rqf"><span class="rqlink" data-team-link>—</span><button class="rqc" data-copy="link" type="button" aria-label="نسخ الرابط" disabled>⧉</button></div>
 <div class="rqq" hidden><canvas role="img" aria-label="رمز الاستجابة السريعة لرابط الدعوة"></canvas></div><div class="rqh">أرسل رمز الاستجابة السريعة إلى صديق للتسجيل</div><button class="rqbtn" type="button" disabled>قم بتنزيل رمز الاستجابة السريعة</button>
-<div class="rqh" data-team-status role="status"></div><div class="rqh" data-team-referrer></div>
+<div class="rqh" data-team-status role="status"></div><div class="rqh" data-team-referrer></div></div>
 <div class="lvwrap"><div class="lvbox"><div class="lvhead"><span>Username <small data-team-count></small></span><span>Balance</span><span>Date</span></div><div class="lvbody"><div class="lvnd">No data available</div></div><div class="lvmore">No more records</div></div></div></div>`;
 overlay.appendChild(team);
 var teamInvite=acById('acInvite'), teamStop=null, teamUser=null, teamLink='';
@@ -432,6 +471,14 @@ function renderTeamInvite(){
   teamLink=url;
   tq('[data-team-referrer]').textContent=profile&&profile.usedInviteCode?'كود الدعوة المستخدم عند التسجيل: '+profile.usedInviteCode:'';
 }
+function teamNumberId(value){
+  if(typeof value==='number'&&(!Number.isSafeInteger(value)||value<0))return '';
+  return (typeof value==='number'||typeof value==='string')&&/^[0-9]+$/.test(String(value).trim())?String(value).trim():'';
+}
+function teamBalance(value){
+  var n=typeof value==='number'||(typeof value==='string'&&value.trim())?Number(value):0;
+  return (Number.isFinite(n)?n:0).toFixed(2)+'$';
+}
 function renderTeamRows(rows,message){
   var list=tq('.lvbody');list.replaceChildren();tq('[data-team-count]').textContent=rows?'('+rows.length+')':'';
   tq('.lvmore').hidden=!rows;
@@ -439,7 +486,7 @@ function renderTeamRows(rows,message){
   rows.forEach(function(r){
     var row=document.createElement('div');row.className='ac-team-row';
     var dt=r.joinedAt&&typeof r.joinedAt.toDate==='function'?r.joinedAt.toDate().toLocaleDateString('ar'): '—';
-    ['…'+r.uid.slice(-8),'—',dt].forEach(function(value){var span=document.createElement('span');span.textContent=value;row.appendChild(span);});list.appendChild(row);
+    [r.numberId||'—',teamBalance(r.balance),dt].forEach(function(value,index){var span=document.createElement('span');span.textContent=value;if(index===0&&!r.numberId)span.title='رقم المستخدم غير متاح';row.appendChild(span);});list.appendChild(row);
   });
 }
 function stopTeam(){if(teamStop){teamStop();teamStop=null;}teamUser=null;}
@@ -450,7 +497,7 @@ function bindTeam(){
   if(!p){renderTeamRows(null,'سجّل الدخول لعرض فريقك.');return;}
   renderTeamRows(null,'جارٍ تحميل الفريق…');
   var fs=p.fs, target=fs.query(fs.collection(p.db,'fxReferralLinks'),fs.where('referrer','==',p.user.uid));
-  teamStop=fs.onSnapshot(target,function(s){if(team.hidden||profile!==p)return;var rows=s.docs.map(function(d){return {uid:d.id,joinedAt:d.data().joinedAt};});rows.sort(function(a,b){return (b.joinedAt?.toMillis?.()||0)-(a.joinedAt?.toMillis?.()||0);});renderTeamRows(rows);},function(){if(!team.hidden&&profile===p)renderTeamRows(null,'تعذّر تحميل الفريق. تحقّق من الاتصال وقواعد Firestore.');});
+  teamStop=fs.onSnapshot(target,function(s){if(team.hidden||profile!==p)return;var rows=s.docs.map(function(d){var data=d.data();return {numberId:teamNumberId(data.numberId),balance:data.balance,joinedAt:data.joinedAt};});rows.sort(function(a,b){return (b.joinedAt?.toMillis?.()||0)-(a.joinedAt?.toMillis?.()||0);});renderTeamRows(rows);},function(){if(!team.hidden&&profile===p)renderTeamRows(null,'تعذّر تحميل الفريق. تحقّق من الاتصال وقواعد Firestore.');});
 }
 function closeTeam(){team.hidden=true;teamInvite.setAttribute('aria-expanded','false');stopTeam();}
 teamInvite.addEventListener('click',function(){team.hidden=false;team.scrollTop=0;teamInvite.setAttribute('aria-expanded','true');teamStatus(profile&&profile.inviteFailed?'تعذّر تفعيل رمز الدعوة.':'');renderTeamInvite();bindTeam();tq('.tmb').focus();});
@@ -479,22 +526,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 function updateProfileAvatar(src){acAvatar.src=src||acDefaultAvatar;if(homeAvatar&&homeAvatarDefault)homeAvatar.src=src||homeAvatarDefault;}
 function safeAvatar(src){return typeof src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(src)&&src.length<=90000?src:'';}
 function authPhoto(user){try{var u=new URL(user.photoURL);return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
-function validOwnCode(value){return typeof value==='string'&&(/^[A-Z0-9]{8}$/.test(value)||/^[A-F0-9]{16}$/.test(value));}
-async function makeCode(uid){
-  var bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('FXTEM-referral:v1:'+uid));
-  return Array.from(new Uint8Array(bytes).slice(0,8),function(n){return n.toString(16).padStart(2,'0');}).join('').toUpperCase();
+function validOwnCode(value){return typeof value==='string'&&/^[A-Z0-9]{1,7}$/.test(value);}
+function validUsedCode(value){return validOwnCode(value)||(typeof value==='string'&&(/^[A-Z0-9]{8}$/.test(value)||/^[A-F0-9]{16}$/.test(value)));}
+async function makeCodes(uid){
+  var candidates=new Set(), space=36**7;
+  for(var round=0;round<4;round++){
+    var bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('FXTEM-referral:v2:'+round+':'+uid)));
+    for(var i=0;i+6<=bytes.length;i+=6){
+      var n=0;for(var j=i;j<i+6;j++)n=n*256+bytes[j];
+      var code=(n%space).toString(36).toUpperCase().padStart(7,'0');
+      if(/[A-Z]/.test(code)&&/[0-9]/.test(code))candidates.add(code);
+    }
+  }
+  return Array.from(candidates);
 }
 async function verifyAccountInvite(p){
-  var fs=p.fs, db=p.db, uid=p.user.uid, generated=await makeCode(uid);
+  var fs=p.fs, db=p.db, uid=p.user.uid, generated=await makeCodes(uid);
   return fs.runTransaction(db,async function(tx){
     var d=(await tx.get(p.ref)).data()||{};
     var registered=validOwnCode(d.referralCode)?d.referralCode:'';
-    var candidates=Array.from(new Set([registered,generated].filter(Boolean)));
+    var candidates=Array.from(new Set([registered].concat(generated).filter(Boolean)));
     for(var i=0;i<candidates.length;i++){
       var code=candidates[i], index=fs.doc(db,'fxReferralCodes',code), entry=await tx.get(index);
       if(entry.exists()&&entry.data().uid!==uid)continue;
-      if(!entry.exists()&&code!==generated)continue;
+      if(!entry.exists()&&!generated.includes(code))continue;
       if(!entry.exists())tx.set(index,{uid:uid,createdAt:fs.serverTimestamp()});
+      // Leave any legacy index in place so previously shared links can still resolve it.
       if(registered!==code)tx.set(p.ref,{referralCode:code},{merge:true});
       return code;
     }
@@ -505,7 +562,7 @@ function renderProfile(p,data){
   if(profile!==p||!accountActive)return;
   var nid=data.numberId==null?'':String(data.numberId);
   setValue(acUid,acById('acCopyUid'),nid);
-  p.usedInviteCode=validOwnCode(data.usedInviteCode)?data.usedInviteCode:'';
+  p.usedInviteCode=validUsedCode(data.usedInviteCode)?data.usedInviteCode:'';
   renderTeamInvite();
   var b=Number(data.balance||0);acReal=Number.isFinite(b)?'$'+b.toFixed(2):'—';acBal.textContent=acHid?'***':acReal;
   updateProfileAvatar(safeAvatar(data.acProfilePhoto)||authPhoto(p.user));
