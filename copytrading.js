@@ -194,10 +194,9 @@ messagingSenderId:"79243000696",
 appId:"1:79243000696:web:ee0fb2d2ccce791954e68d",
 measurementId:"G-08BR6LN6PT"
 };
-var CT_RATE=0.016667;/* نسبة ثابتة 1.6667% من الرصيد */
-var CT_DAILY_LIMIT=3;/* 3 رموز إشارة كل 24 ساعة */
-var CT_DAY_MS=24*60*60*1000;
-var CT_DEFAULT_CODES={ALPHA100:true,GOLD200:true,PROFIT300:true,SIGNAL400:true,TRADE500:true,WIN600:true};
+var CT_RATE_200=1.161944;/* لكل إشارة: مضاعفة تقريبية خلال 20 يوماً عند 3 إشارات يومياً */
+var CT_RATE_500=1.552251;/* لكل إشارة: مضاعفة تقريبية خلال 15 يوماً عند 3 إشارات يومياً */
+var CT_DAILY_SIGNAL_LIMIT=3;
 function ctBlocked(){return !FB.ready||!FB.user}
 function ctFmt(n){return (+n).toFixed(2)}
 function ctTodayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -304,47 +303,34 @@ var okBtn=document.getElementById('ctOk');
 okBtn.disabled=true;
 var uid=FB.user.uid,now=Date.now();
 var userRef=FB.doc(FB.fs,'users',uid);
-/* 1) التحقق من مجموعة codess، وإنشاء الأكواد الافتراضية تلقائياً إذا كانت فارغة */
-FB.getDocs(FB.query(FB.collection(FB.fs,'codess'),FB.limit(1))).then(function(snap){
-if(snap.empty){
-var codes=Object.keys(CT_DEFAULT_CODES),ps=[];
-for(var i=0;i<codes.length;i++){ps.push(FB.setDoc(FB.doc(FB.fs,'codess',codes[i]),{active:true}))}
-return Promise.all(ps);
-}
-}).then(function(){
-/* 2) التحقق من رمز الإشارة داخل codess */
-return FB.getDoc(FB.doc(FB.fs,'codess',code));
-}).then(function(cs){
+/* قراءة الرمز المنشأ من لوحة الإدارة */
+FB.getDoc(FB.doc(FB.fs,'codess',code)).then(function(cs){
 if(!cs.exists()){okBtn.disabled=false;return alert('رمز الإشارة غير صحيح أو غير موجود')}
-/* 3) تحقق صارم + تحديث ذرّي عبر Transaction:
-      - الكود يُستخدم مرة واحدة فقط مدى الحياة
-      - بحد أقصى 3 أكواد خلال 24 ساعة
-      - القراءة والكتابة داخل عملية واحدة مستحيل تتداخل أو تتجاوز */
+var cd=cs.data()||{};
+if(cd.active===false){okBtn.disabled=false;return alert('هذا الرمز معطّل حالياً')}
 return FB.runTx(FB.fs,function(tx){
 return tx.get(userRef).then(function(us){
 var ud=us.exists()?us.data():{};
 var log=ud.sigLog||{};
-/* فحص صارم: الكود مُستخدم من قبل — مرفوض فوراً */
 if(log[code]!==undefined&&log[code]!==null)throw 'USED';
-/* فحص صارم: عدد الأكواد خلال آخر 24 ساعة */
-var keys=Object.keys(log),cnt=0,i;
-for(i=0;i<keys.length;i++){if(now-(+log[keys[i]]||0)<CT_DAY_MS)cnt++}
-if(cnt>=CT_DAILY_LIMIT)throw 'LIMIT';
-/* احتساب الربح 1.6667% من الرصيد */
+var tk=ctTodayKey();
+var dailyCount=(ud.ctDailyKey===tk)?(parseInt(ud.ctDailyCount,10)||0):0;
+if(dailyCount>=CT_DAILY_SIGNAL_LIMIT)throw 'DAILY_LIMIT';
 var bal=parseFloat(ud.balance)||0;
-var profit=+(bal*CT_RATE).toFixed(2);
+if(bal<200)throw 'MIN_BALANCE';
+/* النسب ثابتة لكل إشارة، ولا نستخدم القيم القديمة المخزنة في وثائق الرموز */
+var rate=bal>=500?CT_RATE_500:CT_RATE_200;
+var profit=+(bal*(rate/100)).toFixed(2);
 var nb=+(bal+profit).toFixed(2);
 var tp=+((parseFloat(ud.totalProfit)||0)+profit).toFixed(2);
-var tk=ctTodayKey();
 var dp=(ud.dayKey===tk)?(parseFloat(ud.dayProfit)||0):0;
 dp=+(dp+profit).toFixed(2);
-/* تسجيل تفاصيل الكود المستخدم لعرضها في سجلات النسخ - مكتمل */
 var recs=(ud.ctRecs||[]).slice();
-recs.push({code:code,amt:amtV,profit:profit,time:now});
-var upd={balance:nb,totalProfit:tp,dayProfit:dp,dayKey:tk,ctRecs:recs};
+recs.push({code:code,amt:amtV,rate:rate,profit:profit,time:now});
+var upd={balance:nb,totalProfit:tp,dayProfit:dp,dayKey:tk,ctRecs:recs,ctDailyKey:tk,ctDailyCount:dailyCount+1};
 upd['sigLog.'+code]=now;
 tx.set(userRef,upd,{merge:true});
-return {balance:nb,totalProfit:tp,dayProfit:dp};
+return {balance:nb,totalProfit:tp,dayProfit:dp,dailyCount:dailyCount+1};
 });
 });
 }).then(function(res){
@@ -358,8 +344,9 @@ closeS();
 ctWinShow();
 }).catch(function(e){
 okBtn.disabled=false;
-if(e==='USED')return alert('لا يمكن استخدام نفس الرمز مرتين');
-if(e==='LIMIT')return alert('لقد استخدمت الحد الأقصى: 3 رموز إشارة خلال 24 ساعة، حاول لاحقاً');
+if(e==='USED')return alert('لقد استخدمت هذا الرمز من قبل في حسابك');
+if(e==='MIN_BALANCE')return alert('الحد الأدنى للرصيد لاستخدام الإشارات هو 200 USD');
+if(e==='DAILY_LIMIT')return alert('أكملت إشارات اليوم الثلاث. يمكنك استخدام 3 إشارات جديدة بعد بداية اليوم التالي.');
 console.error(e);
 alert('حدث خطأ أثناء معالجة الطلب، حاول مرة أخرى');
 });
