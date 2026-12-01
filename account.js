@@ -1,11 +1,10 @@
 (function(){
-if(document.currentScript&&document.currentScript.hasAttribute('data-inj')&&!document.currentScript.isConnected)return;
 if(document.getElementById('accountOverlay')){document.getElementById('accountOverlay').style.display='block';return;}
 
 var GH='https://raw.githubusercontent.com/METAEGGAS/amana/main/';
 
 var css=`
-#accountOverlay{position:fixed;top:0;left:0;right:0;bottom:var(--app-nav-height,50px);max-width:480px;margin:0 auto;background:#F5F6FA;z-index:9;overflow-y:auto;font-family:'Noto Sans Arabic',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl}
+#accountOverlay{position:fixed;top:0;left:0;right:0;bottom:60px;max-width:480px;margin:0 auto;background:#F5F6FA;z-index:9998;overflow-y:auto;font-family:'Noto Sans Arabic',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl}
 #accountOverlay .ac-header{background:linear-gradient(180deg,#8B7FE8 0%,#9B8FF0 50%,#A99EF5 100%);padding:14px 16px 90px;position:relative;overflow:hidden}
 #accountOverlay .ac-header::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.08);top:-100px;right:-80px}
 #accountOverlay .ac-header::after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.06);bottom:-50px;left:-60px}
@@ -55,12 +54,7 @@ var css=`
 #verifyOverlay .hd{position:relative;background:linear-gradient(135deg,#6c6cf0,#8b5cf6);color:#fff;text-align:center;padding:20px 0 22px;font-size:20px;font-weight:800;overflow:hidden}
 #verifyOverlay .hd .bg{position:absolute;inset:0;background:url('https://i.ibb.co/hRm446rn/IMG.png') center/cover;opacity:.5}
 #verifyOverlay .hd .t{position:relative}
-#verifyOverlay .hd .bk{position:absolute;z-index:1;left:14px;top:20px;cursor:pointer}
-#verifyOverlay .sb{margin:28px 16px;padding:20px 12px;border-radius:14px;text-align:center;font-size:16px;font-weight:700;color:#4c3db3;background:#ebe8ff;display:none}
-#verifyOverlay #verifyForm[hidden]{display:none}
-#verifyOverlay .sb.err{color:#a32228;background:#fbe8e9}
-#verifyOverlay .sb.on{display:block}
-#verifyOverlay .sb.ok{color:#20603a;background:#e3f5e9}
+#verifyOverlay .hd .bk{position:absolute;left:14px;top:20px;cursor:pointer}
 #verifyOverlay svg{display:block}
 #verifyOverlay .card{background:#fff;border-radius:14px;margin:16px;padding:10px 20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 #verifyOverlay .row{display:flex;flex-direction:row-reverse;align-items:center;gap:16px;padding:20px 0;border-bottom:1.5px solid #eee;cursor:pointer}
@@ -96,8 +90,15 @@ var css=`
 #verifyOverlay .opt.sel{color:#7c5cf0}
 #verifyOverlay .opt .ck{color:#7c5cf0}
 #verifyOverlay .sr{width:100%;padding:10px;border:1.5px solid #eee;border-radius:8px;font-size:14px;margin-bottom:10px;font-family:inherit;text-align:right;box-sizing:border-box}
-#verifyOverlay .lg{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30vh}
-#verifyOverlay .lg img{width:80px;height:80px}
+#verifyOverlay .vf-state{display:none;position:absolute;inset:0;padding:24px;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;color:#1c1c22;font-size:18px;font-weight:800}
+#verifyOverlay .vf-spin{width:40px;height:40px;border:4px solid #ded7fa;border-top-color:#7154dd;border-radius:50%;animation:vfSpin .8s linear infinite}
+#verifyOverlay:not([data-verify-view="form"])>.vf-form{display:none}
+#verifyOverlay[data-verify-view="loading"]>.vf-state,#verifyOverlay[data-verify-view="pending"]>.vf-state,#verifyOverlay[data-verify-view="approved"]>.vf-state,#verifyOverlay[data-verify-view="error"]>.vf-state{display:flex}
+#verifyOverlay[data-verify-view="approved"] .vf-spin,#verifyOverlay[data-verify-view="error"] .vf-spin{display:none}
+#verifyOverlay .vf-retry{display:none;border:0;border-radius:8px;padding:10px 18px;background:#2f6bff;color:#fff;font:inherit;cursor:pointer}
+#verifyOverlay[data-verify-view="error"] .vf-retry{display:block}
+@keyframes vfSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#verifyOverlay .vf-spin{animation:none}}
 #verifyOverlay .au{position:fixed;inset:0;background:#f4f3fb;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 #verifyOverlay .au.on{display:flex}
 #verifyOverlay .au .box{width:100%;max-width:360px;background:#fff;padding:30px 22px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
@@ -328,12 +329,18 @@ document.querySelectorAll('#accountOverlay .ac-action, #accountOverlay .ac-item'
 // زرار الرجوع في صفحة التوثيق: يقفل الـ Overlay ويرجع للبروفايل
 window.closeVerify=function(){var vo=document.getElementById('verifyOverlay');if(vo)vo.style.display='none';};
 
+var refreshVerify=null;
+function showVerifyView(vo,view,message){
+  vo.querySelector('.vf-message').textContent=message||'';
+  vo.querySelector('#au').classList.toggle('on',view==='auth');
+  vo.setAttribute('data-verify-view',view);
+  if(view!=='form')vo.scrollTop=0;
+}
 var verifyHtml=`
-<div class="lg" id="lg"><img src="https://gulfxdl.com/assets/loading-D0BtznxM.gif"></div>
+<div class="vf-state"><span class="vf-spin" aria-hidden="true"></span><span class="vf-message" role="status" aria-live="polite"></span><button type="button" class="vf-retry">إعادة المحاولة</button></div>
 <div class="au" id="au"><div class="box"><h2 id="aT">تسجيل الدخول</h2><div class="er" id="aE"></div><input type="email" id="aEm" placeholder="البريد الإلكتروني"><input type="password" id="aPw" placeholder="كلمة السر"><button onclick="doAuth()" id="aB">دخول</button><div class="sw" onclick="tog()" id="aS">ليس لديك حساب؟ إنشاء حساب</div></div></div>
+<div class="vf-form">
 <div class="hd"><span class="bk" onclick="closeVerify()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><div class="bg"></div><div class="t">توثيق الهوية</div></div>
-<div class="sb" id="sb" role="status" aria-live="polite"></div>
-<div id="verifyForm" hidden>
 <div class="card">
 <div class="row" onclick="openSh('cOv')" id="rC"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="vl" id="cVal">United States</span><span class="ar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
 <div class="row"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span><input id="nm" placeholder="يرجى إدخال الاسم"></div>
@@ -344,25 +351,31 @@ var verifyHtml=`
 <label class="up" id="uF"><input type="file" accept="image/*" onchange="prev(this,'fImg')"><div class="fr"><span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><img id="fImg" src="https://gulfxdl.com/assets/idImg1-light-BjGturpJ.png"></div><p>يرجى رفع صورة بطاقة الهوية من الوجه الأمامي</p></label>
 <label class="up" id="uB"><input type="file" accept="image/*" onchange="prev(this,'bImg')"><div class="fr"><span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><img id="bImg" src="https://gulfxdl.com/assets/idImg2-light-D2XNgiST.png"></div><p>يرجى رفع صورة بطاقة الهوية من الوجه الخلفي</p></label>
 <button class="btn" id="sB" onclick="sub()">إرسال</button>
-</div>
 <div class="ov" id="cOv" onclick="closeSh('cOv')"><div class="sh" onclick="event.stopPropagation()"><div class="hd2"><span>يرجى اختيار الجنسية</span><span class="x" onclick="closeSh('cOv')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><input class="sr" id="cSr" placeholder="بحث..." oninput="render()"><div id="cList"></div></div></div>
 <div class="ov" id="dOv" onclick="closeSh('dOv')"><div class="sh" onclick="event.stopPropagation()"><div class="hd2"><span>يرجى اختيار نوع الوثيقة</span><span class="x" onclick="closeSh('dOv')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div id="dList"></div></div></div>
+</div>
 `;
 
 function injectVerifyOverlay(){
   var vo=document.createElement('div');
   vo.id='verifyOverlay';
   vo.innerHTML=verifyHtml;
+  showVerifyView(vo,'loading');
+  vo.querySelector('.vf-retry').addEventListener('click',function(){
+    if(refreshVerify)refreshVerify();else startVerify(vo);
+  });
   document.body.appendChild(vo);
-  initVerify().catch(function(){
-    vo.querySelector('#lg').style.display='none';
-    var status=vo.querySelector('#sb');
-    status.textContent='تعذّر تحميل حالة التوثيق. أعد تحميل الصفحة للمحاولة مجددًا.';
-    status.classList.add('on','err');
+  startVerify(vo);
+}
+
+function startVerify(vo){
+  showVerifyView(vo,'loading');
+  initVerify(vo).catch(function(){
+    showVerifyView(vo,'error','تعذّر الاتصال للتحقق من حالة بياناتك');
   });
 }
 
-async function initVerify(){
+async function initVerify(vo){
 const {initializeApp}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js");
 const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js");
 const {getFirestore,doc,setDoc,onSnapshot}=await import("https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js");
@@ -370,9 +383,7 @@ const {getStorage,ref,uploadString,getDownloadURL}=await import("https://www.gst
 const app=initializeApp({apiKey:"AIzaSyBvzfJOOjRFZnTgTUrwEZQPr8Ba7zKKlNg",authDomain:"hhhxh-5ebe4.firebaseapp.com",projectId:"hhhxh-5ebe4",storageBucket:"hhhxh-5ebe4.firebasestorage.app",messagingSenderId:"79243000696",appId:"1:79243000696:web:ee0fb2d2ccce791954e68d",measurementId:"G-08BR6LN6PT"});
 const auth=getAuth(app),db=getFirestore(app),st=getStorage(app);
 window.Cs=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","DR Congo","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
-window.Ds=["بطاقة الهوية","جواز السفر","رخصة القيادة"];let cSel=Cs.indexOf("United States"),dSel=-1,fD="",bD="",lock=true,uid=null,subd=false,sending=false,stopStatus=null,displayedStatus=null;
-const $v=id=>document.getElementById(id);
-const photoDefaults={fImg:$v('fImg').src,bImg:$v('bImg').src};
+window.Ds=["بطاقة الهوية","جواز السفر","رخصة القيادة"];window.cSel=Cs.indexOf("United States");window.dSel=-1;window.fD="";window.bD="";window.lock=false;window.uid=null;window.subd=false;
 const CK='<span class="ck"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>';
 window.render=function(){var q=(document.getElementById('cSr').value||'').toLowerCase(),h='';Cs.forEach(function(c,i){if(!q||c.toLowerCase().includes(q))h+='<div class="opt'+(i==cSel?' sel':'')+'" onclick="pickC('+i+')"><span>'+c+'</span>'+(i==cSel?CK:'')+'</div>'});document.getElementById('cList').innerHTML=h;
 var h2='';Ds.forEach(function(d,i){h2+='<div class="opt'+(i==dSel?' sel':'')+'" onclick="pickD('+i+')"><span>'+d+'</span>'+(i==dSel?CK:'')+'</div>'});document.getElementById('dList').innerHTML=h2};
@@ -380,83 +391,129 @@ window.openSh=function(id){if(lock)return;document.getElementById(id).classList.
 window.closeSh=function(id){document.getElementById(id).classList.remove('on')};
 window.pickC=function(i){cSel=i;document.getElementById('cVal').textContent=Cs[i];render();closeSh('cOv');saveDraft()};
 window.pickD=function(i){dSel=i;document.getElementById('dVal').textContent=Ds[i];document.getElementById('dVal').style.color='#1c1c22';render();closeSh('dOv');saveDraft()};
-window.prev=function(inp,img){if(lock){inp.value='';return}if(inp.files&&inp.files[0]){var owner=uid,r=new FileReader();r.onload=function(e){if(owner!==uid||lock)return;document.getElementById(img).src=e.target.result;if(img=='fImg')fD=e.target.result;else bD=e.target.result;saveDraft()};r.readAsDataURL(inp.files[0])}};
-function showSb(msg,kind){var s=$v('sb');s.textContent=msg;s.classList.toggle('on',!!msg);s.classList.toggle('ok',kind==='ok');s.classList.toggle('err',kind==='err')}
-function showVerifyState(status){
-  displayedStatus=status;
-  var ready=status==='form';
-  $v('lg').style.display='none';
-  $v('verifyForm').hidden=!ready;
-  $v('cOv').classList.remove('on');$v('dOv').classList.remove('on');
-  lockUI(!ready||sending);
-  if(!ready)$v('verifyOverlay').scrollTop=0;
-  if(status==='pending')showSb('جاري التحقق');
-  else if(status==='verified')showSb('حسابك موثق وجاهز للاستخدام','ok');
-  else if(status==='rejected')showSb('لم يُقبل طلب التوثيق.','err');
-  else if(status==='error')showSb('تعذّر تحميل حالة التوثيق. أعد تحميل الصفحة للمحاولة مجددًا.','err');
-  else showSb('');
-}
-function resetVerifyForm(){
-  cSel=Cs.indexOf('United States');dSel=-1;fD='';bD='';
-  $v('nm').value='';$v('idn').value='';$v('cSr').value='';
-  $v('cVal').textContent=Cs[cSel];$v('dVal').textContent='يرجى اختيار نوع الوثيقة';$v('dVal').style.color='';
-  Object.keys(photoDefaults).forEach(function(id){$v(id).src=photoDefaults[id];$v(id).closest('label').querySelector('input').value=''});
-}
+var imageReads={fImg:0,bImg:0};
+window.prev=function(inp,img){
+  if(lock){inp.value='';return}
+  if(inp.files&&inp.files[0]){
+    var owner=uid,revision=++imageReads[img],r=new FileReader();
+    if(img==='fImg')fD='';else bD='';
+    r.onload=function(e){
+      if(owner!==uid||revision!==imageReads[img]||lock)return;
+      document.getElementById(img).src=e.target.result;
+      if(img==='fImg')fD=e.target.result;else bD=e.target.result;
+      saveDraft();
+    };
+    r.readAsDataURL(inp.files[0]);
+  }
+};
 function lockUI(v){lock=v;document.getElementById('nm').disabled=v;document.getElementById('idn').disabled=v;document.getElementById('sB').disabled=v;document.getElementById('uF').classList.toggle('dis',v);document.getElementById('uB').classList.toggle('dis',v);document.getElementById('rC').style.pointerEvents=v?'none':'';document.getElementById('rD').style.pointerEvents=v?'none':''}
-function saveDraft(){if(subd||!uid)return;try{localStorage.setItem('vd_'+uid,JSON.stringify({country:Cs[cSel],name:document.getElementById('nm').value,docType:dSel>=0?Ds[dSel]:'',idNumber:document.getElementById('idn').value,fD:fD,bD:bD}))}catch(e){}}
-function loadDraft(){if(!uid)return;try{var s=localStorage.getItem('vd_'+uid);if(s){var d=JSON.parse(s);fillData(d);if(d.fD){fD=d.fD;document.getElementById('fImg').src=d.fD}if(d.bD){bD=d.bD;document.getElementById('bImg').src=d.bD}}}catch(e){}}
-function fillData(d){if(d.name!=null)document.getElementById('nm').value=d.name||'';if(d.idNumber!=null)document.getElementById('idn').value=d.idNumber||'';if(d.country){var i=Cs.indexOf(d.country);if(i>=0){cSel=i;document.getElementById('cVal').textContent=d.country}}if(d.docType){var j=Ds.indexOf(d.docType);if(j>=0){dSel=j;document.getElementById('dVal').textContent=d.docType;document.getElementById('dVal').style.color='#1c1c22'}}}
+function saveDraft(){if(subd||!uid)return;try{localStorage.setItem('vd_'+uid,JSON.stringify({rejectedRequest:rejectedRequest,country:Cs[cSel],name:document.getElementById('nm').value,docType:dSel>=0?Ds[dSel]:'',idNumber:document.getElementById('idn').value,fD:fD,bD:bD}))}catch(e){}}
+function loadDraft(){if(!uid)return;try{var s=localStorage.getItem('vd_'+uid);if(s){var d=JSON.parse(s);if((d.rejectedRequest==null?null:d.rejectedRequest)!==rejectedRequest)return false;fillData(d);if(d.fD){fD=d.fD;document.getElementById('fImg').src=d.fD}if(d.bD){bD=d.bD;document.getElementById('bImg').src=d.bD}return true}}catch(e){}return false}
+function fillData(d){if(d.name!=null)document.getElementById('nm').value=d.name||'';if(d.idNumber!=null)document.getElementById('idn').value=d.idNumber||'';if(d.country){var i=Cs.indexOf(d.country);if(i>=0){cSel=i;document.getElementById('cVal').textContent=d.country}}if(d.docType){var j=Ds.indexOf(d.docType);if(j>=0){dSel=j;document.getElementById('dVal').textContent=d.docType;document.getElementById('dVal').style.color='#1c1c22'}}if(d.frontUrl)document.getElementById('fImg').src=d.frontUrl;if(d.backUrl)document.getElementById('bImg').src=d.backUrl}
 document.addEventListener('input',function(e){if(e.target.id=='nm'||e.target.id=='idn')saveDraft()});
-window.sub=async function(){if(lock||sending||!uid)return;var n=document.getElementById('nm').value.trim(),d=document.getElementById('idn').value.trim();
-if(!n)return alert('يرجى إدخال الاسم');if(dSel<0)return alert('يرجى اختيار نوع الوثيقة');if(!d)return alert('يرجى إدخال رقم بطاقة الهوية');if(!fD)return alert('يرجى رفع صورة الوجه الأمامي');if(!bD)return alert('يرجى رفع صورة الوجه الخلفي');
-var owner=uid,front=fD,back=bD,country=Cs[cSel],type=Ds[dSel];
-sending=true;lockUI(true);showSb('جاري إرسال الطلب…');
-try{
-  var fr=ref(st,'ids/'+owner+'/front.jpg'),br=ref(st,'ids/'+owner+'/back.jpg');
-  await uploadString(fr,front,'data_url');var fU=await getDownloadURL(fr);
-  if(uid!==owner)return;
-  await uploadString(br,back,'data_url');var bU=await getDownloadURL(br);
-  if(uid!==owner)return;
-  await setDoc(doc(db,'verifications',owner),{uid:owner,country:country,name:n,docType:type,idNumber:d,frontUrl:fU,backUrl:bU,status:'pending',createdAt:Date.now()});
-  try{localStorage.removeItem('vd_'+owner)}catch(e){}
-  if(uid!==owner)return;
-  subd=true;
-  if(displayedStatus==='form')showVerifyState('pending');
-  resetVerifyForm();
-}catch(e){if(uid===owner&&(displayedStatus==='form'))showSb('تعذّر إرسال الطلب. حاول مرة أخرى.','err');}
-finally{if(uid===owner){sending=false;if(displayedStatus==='form')lockUI(false)}}
+var unsubscribe=null, watchId=0, attempt=null, lastState=null, rejectedRequest=null;
+var pendingText='جاري التحقق من بياناتك', approvedText='تم تحقق من بياناتك بنجاح امضي قدما';
+var frontDefault=document.getElementById('fImg').getAttribute('src');
+var backDefault=document.getElementById('bImg').getAttribute('src');
+function clearDraft(){try{localStorage.removeItem('vd_'+uid)}catch(e){}}
+function resetForm(){
+  cSel=Cs.indexOf('United States');dSel=-1;fD='';bD='';
+  imageReads.fImg++;imageReads.bImg++;
+  document.getElementById('nm').value='';
+  document.getElementById('idn').value='';
+  document.getElementById('cVal').textContent=Cs[cSel];
+  document.getElementById('dVal').textContent='يرجى اختيار نوع الوثيقة';
+  document.getElementById('dVal').style.color='';
+  document.getElementById('cSr').value='';
+  document.getElementById('fImg').src=frontDefault;
+  document.getElementById('bImg').src=backDefault;
+  vo.querySelector('#uF input').value='';
+  vo.querySelector('#uB input').value='';
+  closeSh('cOv');closeSh('dOv');render();
+}
+function showStoredState(state,requestId){
+  var previous=lastState, previousRejection=rejectedRequest;
+  lastState=state;
+  rejectedRequest=state==='rejected'?String(requestId==null?'legacy':requestId):null;
+  if(state==='pending'||state==='approved'){
+    subd=true;lockUI(true);closeSh('cOv');closeSh('dOv');
+    showVerifyView(vo,state,state==='pending'?pendingText:approvedText);
+    return;
+  }
+  if(state==='rejected'&&(previous!=='rejected'||previousRejection!==rejectedRequest)){
+    resetForm();if(!loadDraft())clearDraft();
+  }else if(state==='empty'&&previous!==state){
+    resetForm();loadDraft();
+  }
+  subd=false;lockUI(false);showVerifyView(vo,'form');
+}
+window.sub=async function(){
+  if(lock||!uid||vo.getAttribute('data-verify-view')!=='form')return;
+  var n=document.getElementById('nm').value.trim(),d=document.getElementById('idn').value.trim();
+  if(!n)return alert('يرجى إدخال الاسم');if(dSel<0)return alert('يرجى اختيار نوع الوثيقة');if(!d)return alert('يرجى إدخال رقم بطاقة الهوية');if(!fD)return alert('يرجى رفع صورة الوجه الأمامي');if(!bD)return alert('يرجى رفع صورة الوجه الخلفي');
+  var request={uid:uid,createdAt:Date.now()};
+  var country=Cs[cSel],docType=Ds[dSel],front=fD,back=bD;
+  attempt=request;subd=true;lockUI(true);showVerifyView(vo,'loading');
+  try{
+    var fr=ref(st,'ids/'+request.uid+'/front.jpg'),br=ref(st,'ids/'+request.uid+'/back.jpg');
+    await uploadString(fr,front,'data_url');var fU=await getDownloadURL(fr);
+    if(attempt!==request||uid!==request.uid)return;
+    await uploadString(br,back,'data_url');var bU=await getDownloadURL(br);
+    if(attempt!==request||uid!==request.uid)return;
+    await setDoc(doc(db,'verifications',request.uid),{uid:request.uid,country:country,name:n,docType:docType,idNumber:d,frontUrl:fU,backUrl:bU,status:'pending',createdAt:request.createdAt});
+    if(attempt===request&&uid===request.uid){attempt=null;clearDraft();refreshVerify()}
+  }catch(e){
+    if(attempt!==request||uid!==request.uid)return;
+    attempt=null;subd=false;lockUI(false);showVerifyView(vo,'form');
+    alert('خطأ: '+e.message);
+  }
 };
 var isLogin=true;
 window.tog=function(){isLogin=!isLogin;document.getElementById('aT').textContent=isLogin?'تسجيل الدخول':'إنشاء حساب';document.getElementById('aB').textContent=isLogin?'دخول':'إنشاء';document.getElementById('aS').textContent=isLogin?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول';document.getElementById('aE').textContent=''};
 window.doAuth=async function(){var e=document.getElementById('aEm').value.trim(),p=document.getElementById('aPw').value;document.getElementById('aE').textContent='';if(!e||!p){document.getElementById('aE').textContent='الرجاء إدخال البريد وكلمة السر';return}try{if(isLogin)await signInWithEmailAndPassword(auth,e,p);else await createUserWithEmailAndPassword(auth,e,p)}catch(er){document.getElementById('aE').textContent=er.message}};
-onAuthStateChanged(auth,function(u){
-  if(stopStatus){stopStatus();stopStatus=null;}
-  uid=u&&u.email&&!u.isAnonymous?u.uid:null;
-  sending=false;subd=false;resetVerifyForm();
-  $v('au').classList.toggle('on',!uid);
-  if(!uid){showVerifyState('signed-out');return;}
-  displayedStatus=null;lockUI(true);$v('verifyForm').hidden=true;showSb('');$v('lg').style.display='flex';
-  var owner=uid,loadedDraft=false;
-  stopStatus=onSnapshot(doc(db,'verifications',owner),{includeMetadataChanges:true},function(s){
-    if(uid!==owner||s.metadata.hasPendingWrites||s.metadata.fromCache)return;
-    if(!s.exists()){
-      if(sending)return;
-      subd=false;if(!loadedDraft){loadDraft();loadedDraft=true;}
-      showVerifyState('form');return;
-    }
-    var status=s.data().status;
-    subd=true;
-    if(status==='verified'||status==='pending'||status==='rejected')showVerifyState(status);
-    else showVerifyState('error');
-  },function(){if(uid===owner)showVerifyState('error');});
-});
+function stopVerifyWatch(){
+  watchId++;
+  if(unsubscribe){unsubscribe();unsubscribe=null}
+}
+var authReady=false;
+refreshVerify=function(){
+  stopVerifyWatch();
+  if(!authReady){showVerifyView(vo,'loading');return}
+  if(!uid){showVerifyView(vo,'auth');return}
+  var owner=uid,token=watchId;
+  showVerifyView(vo,'loading');
+  unsubscribe=onSnapshot(doc(db,'verifications',owner),{includeMetadataChanges:true},function(snapshot){
+    if(token!==watchId||owner!==uid||snapshot.metadata.fromCache||snapshot.metadata.hasPendingWrites)return;
+    var data=snapshot.exists()?snapshot.data():null;
+    if(attempt&&(!data||data.createdAt!==attempt.createdAt))return;
+    if(attempt){attempt=null;clearDraft()}
+    if(!data){showStoredState('empty');return}
+    var status=typeof data.status==='string'?data.status.trim().toLowerCase():'';
+    if(status==='pending')showStoredState('pending');
+    else if(status==='verified'||status==='approved')showStoredState('approved');
+    else if(status==='rejected')showStoredState('rejected',data.createdAt);
+    else{lockUI(true);showVerifyView(vo,'error','تعذّر تحديد حالة بياناتك')}
+  },function(){
+    if(token!==watchId||owner!==uid)return;
+    lockUI(true);showVerifyView(vo,'error','تعذّر الاتصال للتحقق من حالة بياناتك');
+  });
+};
 render();
+onAuthStateChanged(auth,function(u){
+  authReady=true;
+  var nextUid=u&&u.email&&!u.isAnonymous?u.uid:null;
+  if(nextUid!==uid){
+    uid=nextUid;attempt=null;lastState=null;rejectedRequest=null;subd=false;resetForm();lockUI(false);
+  }
+  refreshVerify();
+});
 }
 
 // Identity verification: حقن قسم التوثيق عند أول ضغطة (نفس نظام الحقن الأصلي)
 var acVerifyScriptLoaded=false;
 document.getElementById('acVerify').addEventListener('click',function(){
-  if(document.getElementById('verifyOverlay')){document.getElementById('verifyOverlay').style.display='block';return;}
+  var vo=document.getElementById('verifyOverlay');
+  if(vo){if(refreshVerify)refreshVerify();vo.style.display='block';return;}
   if(acVerifyScriptLoaded){return;}
   acVerifyScriptLoaded=true;
   injectVerifyOverlay();
