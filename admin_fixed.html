@@ -430,7 +430,7 @@ textarea{min-height:90px;resize:vertical}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import {getFirestore,collection,collectionGroup,doc,writeBatch,getDocs,getDoc,setDoc,addDoc,updateDoc,deleteDoc,query,orderBy,limit,where,serverTimestamp,increment,onSnapshot,runTransaction,arrayUnion} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
-import {getAuth,setPersistence,browserSessionPersistence,signInWithEmailAndPassword,signOut,onIdTokenChanged,getIdTokenResult} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import {getAuth,setPersistence,browserSessionPersistence,signInWithEmailAndPassword,signOut,onIdTokenChanged} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 /* ===== Firebase — نفس مشروع الموقع ===== */
 const firebaseConfig={
   apiKey:"AIzaSyBvzfJOOjRFZnTgTUrwEZQPr8Ba7zKKlNg",
@@ -1451,11 +1451,18 @@ onIdTokenChanged(auth,async user=>{
   const tick=++authEpoch;
   if(!user){closeAdmin();return;}
   try{
-    const token=await getIdTokenResult(user);
+    // صلاحية الإدارة تُقرأ من users/{uid}.admin داخل Firestore
+    const userSnap=await getDoc(doc(db,'users',user.uid));
     if(tick!==authEpoch)return;
-    if(token.claims.admin!==true){closeAdmin();$('lgErr').textContent='هذا الحساب لا يحمل صلاحية الإدارة.';return;}
+    const isAdmin=userSnap.exists() && userSnap.data().admin===true;
+    if(!isAdmin){
+      closeAdmin();
+      $('lgErr').textContent='هذا الحساب لا يملك صلاحية الإدارة.';
+      try{await signOut(auth);}catch(_e){}
+      return;
+    }
     if(adminSession!==user.uid){closeAdmin();adminSession=user.uid;$('lgErr').textContent='';enterApp();}
-  }catch(e){if(tick===authEpoch){closeAdmin();$('lgErr').textContent='تعذّر التحقق من صلاحية الإدارة.';}}
+  }catch(e){if(tick===authEpoch){closeAdmin();$('lgErr').textContent='تعذّر التحقق من صلاحية الإدارة من users.';}}
 });
 </script>
 </body>
