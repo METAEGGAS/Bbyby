@@ -504,7 +504,7 @@ window.go=function(p){
   if(target)target.classList.remove('hidden');
   document.querySelectorAll('.bnav button').forEach(b=>b.classList.remove('on'));
   const map={dash:'nb-dash',users:'nb-users',dep:'nb-dep',wd:'nb-wd',kyc:'nb-kyc',sup:'nb-sup'};
-  if(p==='sup')loadSupport();
+  if(p==='sup'){$('siteSupport').open=true;loadSupport();}
   if(p==='codes')loadSignalCodes();
   if(map[p])$(map[p]).classList.add('on');
   window.scrollTo(0,0);
@@ -657,12 +657,7 @@ window.refreshAll=function(){
   col('رموز التداول','codess',v=>CODES=v);
   col('الإحالات','fxReferralLinks',v=>LINKS=v);
   watch('الدعم',collectionGroup(db,'support'),s=>{SUPPORT=s.docs.filter(d=>d.ref.path.split('/').length===4&&d.ref.path.startsWith('users/')).map(d=>({...d.data(),id:d.id,owner:d.ref.parent.parent.id}));});
-  resetSiteSupport('جارٍ تحميل رسائل دعم الموقع…');
-  watch('رسائل دعم الموقع',query(collection(db,'messages'),orderBy('ts','asc')),s=>{
-    SITE_SUPPORT=snapshots(s);
-    siteSupportStatus='';
-    renderSiteSupport();
-  },()=>resetSiteSupport('تعذّر تحميل رسائل دعم الموقع. تحقق من اتصال Firebase وصلاحية القراءة لحساب المشرف.'));
+  startSiteSupport();
   watch('الإعدادات',doc(db,'settings','config'),s=>{SETTINGS=s.data()||{};fillSettings();});
   watch('عناوين الإيداع',doc(db,'addr','addr'),s=>{ADDRS=s.data()||{};fillSettings();});
   watch('عناوين الشحن',doc(db,'settings','depositAddresses'),s=>{PLATFORM_ADDR=s.data()||{};fillSettings();});
@@ -1338,7 +1333,54 @@ window.banUser=async function(id,ban){
 window.prefNtf=function(id){go('ntf');closeProfile();$('ntfUid').value=id};
 
 /* ================= رسائل support.js — مجموعة messages المشتركة (عرض فقط) ================= */
-let SITE_SUPPORT=[],siteSupportStatus='';
+let SITE_SUPPORT=[],siteSupportStatus='',stopSiteSupportListener=null,siteSupportRun=0;
+const siteSupportLabel='رسائل دعم الموقع';
+function stopSiteSupport(){
+  siteSupportRun++;
+  if(stopSiteSupportListener)stopSiteSupportListener();
+  stopSiteSupportListener=null;
+}
+function siteSupportTime(m){
+  const ts=m.ts;
+  if(ts&&typeof ts.toMillis==='function')return ts.toMillis();
+  if(typeof ts==='number'&&Number.isFinite(ts))return ts;
+  const time=typeof ts==='string'?ts:m.time;
+  if(typeof time!=='string')return -Infinity;
+  const parsed=Date.parse(time.replace(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2}:\d{2})$/,'$1-$2-$3T$4'));
+  return Number.isFinite(parsed)?parsed:-Infinity;
+}
+function startSiteSupport(){
+  if(!adminSession)return;
+  stopSiteSupport();
+  const run=siteSupportRun;
+  liveStates.set(siteSupportLabel,'wait');
+  liveBanner();
+  resetSiteSupport('جارٍ تحميل رسائل دعم الموقع…');
+  // قراءة المجموعة مباشرة حتى تظهر الرسائل القديمة التي لا تحتوي على ts.
+  let loaded=false;
+  stopSiteSupportListener=onSnapshot(collection(db,'messages'),{includeMetadataChanges:true},snap=>{
+    if(run!==siteSupportRun||!adminSession)return;
+    if(snap.metadata.fromCache||snap.metadata.hasPendingWrites){
+      liveStates.set(siteSupportLabel,'cache');liveBanner();
+      siteSupportStatus='بانتظار تأكيد الاتصال بخادم Firebase…';
+      if(!SITE_SUPPORT.length)renderSiteSupport();
+      return;
+    }
+    liveStates.set(siteSupportLabel,'ready');liveBanner();
+    const hadStatus=!!siteSupportStatus;
+    siteSupportStatus='';
+    if(loaded&&!snap.docChanges().length){if(hadStatus&&!SITE_SUPPORT.length)renderSiteSupport();return;}
+    loaded=true;
+    SITE_SUPPORT=snapshots(snap).sort((a,b)=>siteSupportTime(a)-siteSupportTime(b)||a.id.localeCompare(b.id));
+    renderSiteSupport();
+  },err=>{
+    if(run!==siteSupportRun||!adminSession)return;
+    liveStates.set(siteSupportLabel,'error');liveBanner();
+    resetSiteSupport(err.code==='permission-denied'
+      ?'Firestore رفض صلاحية قراءة رسائل الموقع لحساب المشرف (permission-denied).'
+      :'تعذّر تحميل رسائل دعم الموقع. تحقق من الاتصال ثم اضغط تحديث.');
+  });
+}
 function resetSiteSupport(status){SITE_SUPPORT=[];siteSupportStatus=status;renderSiteSupport();}
 function renderSiteSupport(){
   const panel=$('siteSupport'),list=$('siteSupportMsgs');
@@ -1375,7 +1417,8 @@ $('siteSupport').addEventListener('toggle',renderSiteSupport);
 const SUPPORT_CACHE=Object.create(null);
 const mKey=m=>{const t=m.ts;try{return t&&t.toDate?t.toDate().getTime():new Date(t).getTime()}catch(e){return 0}};
 function supportFor(uid){return SUPPORT.filter(m=>m.owner===uid).sort((a,b)=>mKey(a)-mKey(b));}
-window.loadSupport=function(){
+window.loadSupport=function(refresh=false){
+  if(refresh===true&&adminSession){$('siteSupport').open=true;startSiteSupport();}
   const el=$('supList'), out=[], groups=new Map();let unread=0;
   for(const m of SUPPORT){if(!groups.has(m.owner))groups.set(m.owner,[]);groups.get(m.owner).push(m);}
   for(const [uid,arr] of groups){
@@ -1479,7 +1522,7 @@ window.closeChat=function(){$('chatView').classList.add('hidden');curChatUid=nul
 
 /* ================= ENTER ================= */
 function closeAdmin(){
-  adminSession=null;stopLive();
+  adminSession=null;stopLive();stopSiteSupport();
   $('siteSupport').open=false;resetSiteSupport('');
   USERS=[];KYC={};DEPS=[];WDS=[];NTFS=[];LOGS=[];CONF_DEPS=[];RECH=[];LEGACY_KYC=[];VERIFY=[];CODES=[];LINKS=[];SUPPORT=[];SETTINGS={};ADDRS={};PLATFORM_ADDR={};
   curProfile=null;curChatUid=null;shownDep=shownWd=shownRec=kycShown=kycEditing=null;dirtySettings.clear();
