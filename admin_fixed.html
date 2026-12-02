@@ -1447,22 +1447,19 @@ function enterApp(){
   $('dashUsers').innerHTML=ldBox;$('dashPend').innerHTML=ldBox;fillSettings();refreshAll();
 }
 let authEpoch=0;
+const ADMIN_EMAIL='05318352256cc@gmail.com';
 onIdTokenChanged(auth,async user=>{
   const tick=++authEpoch;
   if(!user){closeAdmin();return;}
-  try{
-    // صلاحية الإدارة تُقرأ من users/{uid}.admin داخل Firestore
-    const userSnap=await getDoc(doc(db,'users',user.uid));
-    if(tick!==authEpoch)return;
-    const isAdmin=userSnap.exists() && userSnap.data().admin===true;
-    if(!isAdmin){
-      closeAdmin();
-      $('lgErr').textContent='هذا الحساب لا يملك صلاحية الإدارة.';
-      try{await signOut(auth);}catch(_e){}
-      return;
-    }
-    if(adminSession!==user.uid){closeAdmin();adminSession=user.uid;$('lgErr').textContent='';enterApp();}
-  }catch(e){if(tick===authEpoch){closeAdmin();$('lgErr').textContent='تعذّر التحقق من صلاحية الإدارة من users.';}}
+  const isAdmin=(user.email||'').trim().toLowerCase()===ADMIN_EMAIL;
+  if(tick!==authEpoch)return;
+  if(!isAdmin){
+    closeAdmin();
+    $('lgErr').textContent='هذا البريد الإلكتروني غير مخوّل للدخول إلى لوحة الإدارة.';
+    try{await signOut(auth);}catch(_e){}
+    return;
+  }
+  if(adminSession!==user.uid){closeAdmin();adminSession=user.uid;$('lgErr').textContent='';enterApp();}
 });
 </script>
 </body>
